@@ -1,13 +1,13 @@
 /** V-A12 (parte unitaria): las reglas excluyen todos los dominios en `cloud-backup` Y `device-transfer`, y el plugin no pisa nada ajeno. */
 const plugin = require('./with-backup-rules');
-const { buildDataExtractionRules, buildFullBackupContent, resolveWrite, applyManifestAttributes, MARKER, DOMAINS } = plugin;
+const { buildDataExtractionRules, buildFullBackupContent, resolveWrite, applyManifestAttributes, MARKER, DOMAINS, DEVICE_DOMAINS } = plugin;
 
 describe('with-backup-rules', () => {
   it('data_extraction_rules excluye todos los dominios en cloud-backup y en device-transfer', () => {
     const xml = buildDataExtractionRules();
     const cloud = /<cloud-backup>([\s\S]*?)<\/cloud-backup>/.exec(xml)[1];
     const transfer = /<device-transfer>([\s\S]*?)<\/device-transfer>/.exec(xml)[1];
-    for (const d of DOMAINS) {
+    for (const d of [...DOMAINS, ...DEVICE_DOMAINS]) {
       expect(cloud).toContain(`<exclude domain="${d}" path="." />`);
       expect(transfer).toContain(`<exclude domain="${d}" path="." />`);
     }
@@ -17,6 +17,7 @@ describe('with-backup-rules', () => {
   it('full_backup_content (Android ≤ 11) excluye todos los dominios', () => {
     const xml = buildFullBackupContent();
     for (const d of DOMAINS) expect(xml).toContain(`<exclude domain="${d}" path="." />`);
+    expect(xml).not.toContain('device_'); // el formato antiguo no los define
     expect(xml).not.toContain('<include');
   });
 

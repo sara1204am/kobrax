@@ -44,10 +44,15 @@ describe('verifyLocalData', () => {
     expect(r).toMatchObject({ queueRows: 3, unreadable: 2, keyPresent: false });
   });
 
+  it('con filas ilegibles NO se afirma que haya huérfanas (null): si se perdió la llave, todas las fotos parecerían huérfanas y borrarlas destruiría evidencia', async () => {
+    const r = await verifyLocalData(deps({ payloads: async () => [null], listPhotoFiles: async () => [`${DIR}a.jpg`, `${DIR}b.jpg`] }));
+    expect(r.orphans).toBeNull();
+  });
+
   it('encuentra rutas anidadas (uploaded, listas) y el reporte lleva solo números', async () => {
     const r = await verifyLocalData(deps({ payloads: async () => [JSON.stringify({ items: [{ photo: { uri: `${DIR}x.jpg` } }], nota: 'Ana Pérez 70012345' })] }));
     expect(r.referenced).toBe(1);
-    expect(Object.values(r).every((v) => typeof v === 'number' || typeof v === 'boolean')).toBe(true);
+    expect(Object.values(r).every((v) => typeof v === 'number' || typeof v === 'boolean' || v === null)).toBe(true);
     expect(JSON.stringify(r)).not.toContain('Ana');
   });
 

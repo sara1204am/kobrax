@@ -370,3 +370,35 @@ describe('V-A11 (parte) · el caché es descartable por versión; la cola y los 
     expect(d.raw.prepare("SELECT key, value FROM meta WHERE key LIKE 'idmap:%' ORDER BY key").all()).toEqual(idmaps);
   });
 });
+
+describe('revisión de código (G6): intentos y respaldo', () => {
+  it('quedarse sin espacio o fallar el respaldo NO gasta intentos: al liberar espacio migra (no queda en modo seguro hasta cambiar de versión)', async () => {
+    const d = open(newPath());
+    await seedV3(d);
+    for (let i = 0; i < MAX_ATTEMPTS + 3; i++) {
+      expect(await migrate(d, makeEnv({ hasFreeSpace: async () => false }))).toMatchObject({ status: 'safe', reason: 'no-space' });
+    }
+    expect(await migrate(d, makeEnv({ createBackup: async () => { throw new Error('disco'); } }))).toMatchObject({ reason: 'backup-invalid' });
+    expect(await migrate(d, makeEnv())).toMatchObject({ status: 'ok', backedUp: true });
+    expect(userVersion(d)).toBe(LATEST_VERSION);
+  });
+
+  it('el respaldo se borra en el primer arranque sano DESPUÉS de migrar, no en el mismo arranque', async () => {
+    const d = open(newPath());
+    await seedV3(d);
+    let deletes = 0;
+    const env = () => makeEnv({ deleteBackup: async () => void (deletes += 1) });
+    expect(await migrate(d, env())).toMatchObject({ status: 'ok', backedUp: true });
+    expect(deletes).toBe(0); // se conserva durante el arranque que migró
+    expect(await migrate(d, env())).toMatchObject({ status: 'ok', backedUp: false });
+    expect(deletes).toBe(1); // el siguiente arranque, ya sano, lo borra
+  });
+
+  it('un fallo al borrar el respaldo no rompe el arranque', async () => {
+    const d = open(newPath());
+    await seedV3(d);
+    await migrate(d, makeEnv());
+    const res = await migrate(d, makeEnv({ deleteBackup: async () => { throw new Error('no se pudo'); } }));
+    expect(res.status).toBe('ok');
+  });
+});

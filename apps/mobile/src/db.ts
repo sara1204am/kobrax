@@ -22,7 +22,7 @@ import Constants from 'expo-constants';
 import { nuevoId } from './ids';
 import { DB_NAME, realEnv } from './db-backup';
 import { applyCacheVersion, LATEST_VERSION, migrate, type MigratorDb, type SqlRunner } from './db-migrations';
-import { getSafeMode, guardQueueWrite, setSafeMode } from './safe-mode';
+import { guardQueueWrite, isQueueBlocked, setSafeMode } from './safe-mode';
 
 /**
  * Versión del esquema = la de la **última migración registrada** (`db-migrations.ts`). **No se puede subir a mano**:
@@ -201,10 +201,13 @@ function open(): Promise<SQLite.SQLiteDatabase> {
       CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     `);
     await ensureSchema(db);
-    // En modo seguro la cola NO se toca (ni siquiera para sellarla): se conserva tal cual para una versión que sí la entienda.
-    if (!getSafeMode()) await upgradeToSealed(db);
+    // Si la app no entiende el esquema, la cola NO se toca (ni siquiera para sellarla): queda tal cual para una versión que sí la entienda.
+    if (!isQueueBlocked()) await upgradeToSealed(db);
     return db;
-  })();
+  })().catch((e) => {
+    dbPromise = null; // una apertura fallida no se queda cacheada: la próxima llamada vuelve a intentar
+    throw e;
+  });
   return dbPromise;
 }
 
@@ -218,10 +221,21 @@ async function ensureSchema(db: SQLite.SQLiteDatabase): Promise<void> {
   const result = await migrate(mdb, realEnv());
   if (result.status === 'safe') {
     setSafeMode(result.reason);
+    // Con la base intacta en su esquema anterior la cola sigue funcionando: solo se sabe si las columnas nuevas existen.
+    const uv = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+    outboxColumns = (uv?.user_version ?? 0) >= 4;
     return;
   }
-  await applyCacheVersion(mdb);
+  outboxColumns = true;
+  try {
+    await applyCacheVersion(mdb);
+  } catch {
+    // marcar la versión del caché es secundario: si falla, la app sigue y se reintenta en el próximo arranque
+  }
 }
+
+/** ¿Existen las columnas del outbox (migración 4)? Falso solo si la migración falló y la base sigue en v3. */
+let outboxColumns = true;
 
 /** Abre la base (y con ella migra o entra en modo seguro). Idempotente: la apertura se hace una sola vez por proceso. */
 export async function ensureDbReady(): Promise<void> {
@@ -431,18 +445,22 @@ export async function enqueue(input: {
   const db = await open();
   guardQueueWrite();
   // `op_id` (P0-A, D-17): la clave de idempotencia si la hay, o un id propio. Aún nadie lo lee; lo usará el modelo D+R (P2).
-  const res = await db.runAsync(
-    'INSERT INTO queue (user_id, kind, payload, idempotency_key, created_at, op_id, payload_version, app_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    [input.userId, input.kind, await sealQueue(input.payload), input.idempotencyKey ?? null, Date.now(), input.idempotencyKey ?? nuevoId(), 1, writerVersion()],
-  );
+  const base = [input.userId, input.kind, await sealQueue(input.payload), input.idempotencyKey ?? null, Date.now()];
+  const res = outboxColumns
+    ? await db.runAsync(
+        'INSERT INTO queue (user_id, kind, payload, idempotency_key, created_at, op_id, payload_version, app_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [...base, input.idempotencyKey ?? nuevoId(), 1, writerVersion()],
+      )
+    : // base que sigue en v3 (la migración falló): se guarda como siempre, el cobro no se pierde
+      await db.runAsync('INSERT INTO queue (user_id, kind, payload, idempotency_key, created_at) VALUES (?, ?, ?, ?, ?)', base);
   return res.lastInsertRowId;
 }
 
 /** Lo pendiente de un cobrador, **en orden de inserción** (riesgo R5: nunca por timestamp). */
 export async function pending(userId: string): Promise<QueueRow[]> {
   const db = await open();
-  // Modo seguro: la cola no se drena (no se podría confirmar ni descartar nada); sigue en disco intacta.
-  if (getSafeMode()) return [];
+  // Esquema que la app no entiende: la cola no se drena (no se podría confirmar ni descartar nada); sigue en disco intacta.
+  if (isQueueBlocked()) return [];
   const rows = await db.getAllAsync<{
     id: number;
     user_id: string;

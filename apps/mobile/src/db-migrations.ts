@@ -44,8 +44,10 @@ export interface BackupHandle {
 
 /** Lo que el migrador necesita del teléfono. En producción lo implementa `db-backup.ts`. */
 export interface MigrationEnv {
-  /** Crea un respaldo coherente y **lo valida** (lo abre y cuenta filas). Lanza si no se puede. */
+  /** Crea un respaldo coherente y **lo valida** (lo abre y cuenta filas). Lanza si no se puede. No debe perder el respaldo anterior si falla. */
   createBackup(db: SqlRunner): Promise<BackupHandle>;
+  /** Borra el respaldo (ya migrado y con un arranque sano encima): contiene una copia de la cola y no debe quedar de por vida. */
+  deleteBackup?(): Promise<void>;
   /** ¿Hay espacio para respaldar y migrar? */
   hasFreeSpace(): Promise<boolean>;
   uuid(): string;
@@ -225,14 +227,26 @@ export async function migrate(
     if (from > latest) return { status: 'safe', reason: 'future-version', from, to: latest };
 
     const pendingMigrations = migrations.filter((m) => m.version > from).sort((a, b) => a.version - b.version);
-    if (pendingMigrations.length === 0) return { status: 'ok', from, to: from, backedUp: false };
+    if (pendingMigrations.length === 0) {
+      // Un arranque sano después de migrar: el respaldo ya cumplió su función y se borra (una copia de la cola no queda de por vida).
+      if ((await readJournal(db))?.step === 'done') {
+        try {
+          await env.deleteBackup?.();
+        } catch {
+          // un archivo que no se pudo borrar se reintenta en el próximo arranque
+        }
+      }
+      return { status: 'ok', from, to: from, backedUp: false };
+    }
 
     // Intentos: se cuentan por versión de app; una app nueva vuelve a intentar.
     const appVersion = env.appVersion();
     const prev = await readJournal(db);
     const priorAttempts = prev && prev.appVersion === appVersion && prev.step !== 'done' ? prev.attempts : 0;
     if (priorAttempts >= MAX_ATTEMPTS) return { status: 'safe', reason: 'migration-failed', from, to: latest };
-    const journal: Journal = { from, to: latest, step: 'backup', attempts: priorAttempts + 1, appVersion, startedAt: env.now() };
+    // El intento solo cuenta cuando la migración **empieza de verdad**: quedarse sin espacio o fallar el respaldo es transitorio y
+    // no debe agotar los intentos (el cobrador libera espacio y la próxima apertura migra).
+    const journal: Journal = { from, to: latest, step: 'backup', attempts: priorAttempts, appVersion, startedAt: env.now() };
     await writeJournal(db, journal);
 
     const before = await protectedCounts(db);
@@ -250,14 +264,17 @@ export async function migrate(
       backedUp = true;
     }
 
-    await writeJournal(db, { ...journal, step: 'migrating' });
+    const running: Journal = { ...journal, step: 'migrating', attempts: priorAttempts + 1 };
+    await writeJournal(db, running);
     const ctx: MigrationContext = { uuid: () => env.uuid(), appVersion, now: env.now() };
     try {
       for (const m of pendingMigrations) {
         await db.withExclusiveTransactionAsync(async (txn) => {
+          // Los conteos se toman **dentro** de la transacción: una escritura ajena entre medio no se confunde con una pérdida.
+          const inside = await protectedCounts(txn);
           await m.up(txn, ctx);
           const after = await protectedCounts(txn);
-          if (after.queue !== before.queue || after.idmap !== before.idmap) throw new IntegrityError();
+          if (after.queue !== inside.queue || after.idmap !== inside.idmap) throw new IntegrityError();
           await txn.execAsync(`PRAGMA user_version = ${m.version}`);
         });
       }
@@ -265,13 +282,13 @@ export async function migrate(
       // La transacción se revirtió: la base quedó como estaba. Se anota el tipo de error (no el mensaje) y se entra en modo seguro.
       const errorCode = e instanceof Error ? e.name : 'Error';
       try {
-        await writeJournal(db, { ...journal, step: 'failed', errorCode });
+        await writeJournal(db, { ...running, step: 'failed', errorCode });
       } catch {
         // si ni el diario se puede escribir, igual se conserva todo
       }
       return { status: 'safe', reason: 'migration-failed', from, to: latest };
     }
-    await writeJournal(db, { ...journal, step: 'done' });
+    await writeJournal(db, { ...running, step: 'done' });
     return { status: 'ok', from, to: latest, backedUp };
   } catch {
     return { status: 'safe', reason: 'migration-failed', from, to: latest };

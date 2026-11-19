@@ -28,8 +28,11 @@ export interface VerifyReport {
   referenced: number;
   /** Referenciadas que ya no existen en el teléfono. */
   missing: number;
-  /** Fotos de la carpeta durable que ninguna fila referencia. */
-  orphans: number;
+  /**
+   * Fotos de la carpeta durable que ninguna fila referencia. `null` = **no se puede saber**: hay filas ilegibles que podrían
+   * referenciar fotos (si se perdió la llave, TODAS serían «huérfanas» y borrarlas destruiría evidencia pendiente).
+   */
+  orphans: number | null;
   keyPresent: boolean;
 }
 
@@ -65,7 +68,7 @@ export async function verifyLocalData(deps: VerifyDeps): Promise<VerifyReport> {
   let missing = 0;
   for (const uri of refs) if (!(await deps.fileExists(uri))) missing += 1;
   const files = await deps.listPhotoFiles();
-  const orphans = files ? files.filter((f) => !refs.has(f)).length : 0;
+  const orphans = !files ? 0 : unreadable > 0 ? null : files.filter((f) => !refs.has(f)).length;
   return { queueRows: payloads.length, unreadable, referenced: refs.size, missing, orphans, keyPresent: await deps.hasKey() };
 }
 
@@ -95,7 +98,7 @@ export async function verifyLocalDataNow(): Promise<VerifyReport | null> {
       photoDir,
       hasKey: async () => (await getKey()) !== null,
     });
-    if (report.missing > 0 || report.orphans > 0 || report.unreadable > 0 || !report.keyPresent) {
+    if (report.missing > 0 || (report.orphans ?? 0) > 0 || report.unreadable > 0 || !report.keyPresent) {
       // Solo contadores: nada de rutas ni contenido.
       console.warn('[kobrax] datos locales: revisar', report);
     }
