@@ -49,6 +49,7 @@
       ],
       "@maplibre/maplibre-react-native",
       "./plugins/with-gradle-plugin-dedupe",
+      "./plugins/with-backup-rules",
       [
         "./plugins/with-ssl-pinning",
         {
