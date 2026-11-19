@@ -11,7 +11,8 @@ const mockSql: { query: string; args: unknown[] }[] = [];
 const mockState: { firstRow: unknown } = { firstRow: null };
 
 jest.mock('expo-sqlite', () => ({
-  openDatabaseAsync: jest.fn(async () => ({
+  openDatabaseAsync: jest.fn(async () => {
+    const db = {
     execAsync: jest.fn(async (q: string) => void mockSql.push({ query: q, args: [] })),
     runAsync: jest.fn(async (q: string, a: unknown[] = []) => {
       mockSql.push({ query: q, args: a });
@@ -26,7 +27,12 @@ jest.mock('expo-sqlite', () => ({
       return [];
     }),
     withTransactionAsync: jest.fn(async (fn: () => Promise<void>) => fn()),
-  })),
+    // El migrador (P0-A) corre sus pasos en una transacción exclusiva.
+    withExclusiveTransactionAsync: jest.fn(async (fn: (t: unknown) => Promise<void>) => fn(db)),
+    closeAsync: jest.fn(async () => undefined),
+    };
+    return db;
+  }),
 }));
 
 // El cifrado en reposo se prueba aparte (at-rest.test.ts / db-sealed.test.ts); acá la base ve el texto tal cual.
@@ -47,7 +53,7 @@ beforeEach(async () => {
   // primera apertura. Sin este reset, el caso de "versión vieja" nunca lo ejecutaría.
   await resetForTests();
   mockSql.length = 0;
-  mockState.firstRow = { value: String(SCHEMA_VERSION) }; // versión de esquema al día: no dispara el borrado
+  mockState.firstRow = { value: '3' }; // marca heredada al día (se queda en '3'; la versión real vive en user_version)
 });
 
 describe('cola de escritura', () => {
@@ -85,17 +91,18 @@ describe('cola de escritura', () => {
 });
 
 describe('esquema', () => {
-  // F4/08 (dev-only): sin teléfonos con colas reales, el cambio de esquema borra TAMBIÉN la cola y los mapas de
-  // ids locales (`meta`), y deja escrita la versión nueva.
-  it('una versión vieja tira el caché, la cola y los mapas de ids, y guarda la versión nueva', async () => {
+  // P0-A: ya no existe el borrado por versión. Una base de un esquema de desarrollo viejo vacía **solo el caché**
+  // (descartable); la cola y los mapas de ids (`meta`) se conservan siempre.
+  it('una versión vieja tira SOLO el caché: la cola y los mapas de ids se conservan', async () => {
     mockState.firstRow = { value: '2' }; // la anterior a «sin caso»
     await putAll('client', [{ id: 'c1' }]);
     const borrados = emitido().filter((q) => q.startsWith('DELETE'));
     expect(borrados.some((q) => q.includes('DELETE FROM cache'))).toBe(true);
-    expect(borrados.some((q) => q.includes('DELETE FROM queue'))).toBe(true);
-    expect(borrados.some((q) => q.includes('DELETE FROM meta'))).toBe(true);
-    const ver = mockSql.find((s) => s.query.includes('INSERT OR REPLACE INTO meta'))!;
-    expect(ver.args).toEqual(['schema_version', String(SCHEMA_VERSION)]);
+    expect(borrados.some((q) => q.includes('DELETE FROM queue'))).toBe(false);
+    expect(borrados.some((q) => q.includes('DELETE FROM meta'))).toBe(false);
+    // la marca heredada queda en '3' para siempre: un APK anterior no debe tomar la base por «vieja»
+    const ver = mockSql.find((s) => s.query.includes('INSERT OR REPLACE INTO meta') && s.args[0] === 'schema_version')!;
+    expect(ver.args).toEqual(['schema_version', '3']);
   });
 
   it('con la versión al día NO borra nada (ni caché ni cola)', async () => {
@@ -103,8 +110,8 @@ describe('esquema', () => {
     expect(emitido().filter((q) => q.startsWith('DELETE'))).toEqual([]);
   });
 
-  it('la versión de esquema es la 3 (sin caso)', () => {
-    expect(SCHEMA_VERSION).toBe(3);
+  it('la versión de esquema es la 4: la última migración (columnas del outbox, D-17)', () => {
+    expect(SCHEMA_VERSION).toBe(4);
   });
 
   it('el caché guarda el JSON del server tal cual, para que un campo nuevo no rompa nada', async () => {
@@ -116,7 +123,7 @@ describe('esquema', () => {
 
 describe('purgeCache (D-9)', () => {
   it('saca lo vencido sin tocar sesión, catálogos ni totales, y nunca la cola', async () => {
-    mockState.firstRow = { value: String(SCHEMA_VERSION), bytes: 0 };
+    mockState.firstRow = { value: '3', bytes: 0 };
     await purgeCache(7 * 86_400_000, 50_000_000, 1_000_000_000_000);
     const del = emitido().find((q) => /^DELETE FROM cache WHERE fetched_at < \? AND kind NOT IN/.test(q))!;
     expect(del).toBeDefined();
@@ -126,7 +133,7 @@ describe('purgeCache (D-9)', () => {
   });
 
   it('pasado el tope de tamaño borra las menos recientes, por lotes', async () => {
-    mockState.firstRow = { value: String(SCHEMA_VERSION), bytes: 99_000_000 };
+    mockState.firstRow = { value: '3', bytes: 99_000_000 };
     await purgeCache(7 * 86_400_000, 50_000_000);
     expect(emitido().some((q) => /ORDER BY fetched_at ASC LIMIT 100/.test(q))).toBe(true);
   });

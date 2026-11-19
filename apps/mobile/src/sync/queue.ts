@@ -24,6 +24,7 @@ import type {
   UpdateAgendaInput,
 } from '@kobrax/shared';
 import * as db from '../db';
+import { getSafeMode, SafeModeError } from '../safe-mode';
 import { nuevoId } from '../ids';
 import { deleteQueuePhoto, persistPhoto, photoExists, type PendingPhoto } from '../queue-photos';
 import { uploadImage, type UploadResult } from '../uploads.service';
@@ -295,16 +296,23 @@ function photosOf(action: PendingAction): PendingPhoto[] {
 export async function enqueue(action: QueuedAction): Promise<boolean> {
   const userId = await getUserId();
   if (!userId) return false;
+  // Modo seguro de la base (P0-A): no se encola nada y se avisa con `false` (el llamador ya sabe mostrar «no se pudo guardar»).
+  if (getSafeMode()) return false;
   let stored = action;
   if ((action.kind === 'visit' || action.kind === 'payment' || action.kind === 'visit.evidence' || action.kind === 'client.attachment') && action.photo) {
     stored = { ...action, photo: await persistPhoto(action.photo) };
   }
-  await db.enqueue({
-    userId,
-    kind: stored.kind,
-    payload: { ...stored, v: QUEUE_VERSION },
-    idempotencyKey: stored.kind === 'payment' ? stored.idempotencyKey : undefined,
-  });
+  try {
+    await db.enqueue({
+      userId,
+      kind: stored.kind,
+      payload: { ...stored, v: QUEUE_VERSION },
+      idempotencyKey: stored.kind === 'payment' ? stored.idempotencyKey : undefined,
+    });
+  } catch (e) {
+    if (e instanceof SafeModeError) return false; // la base se abrió en modo seguro mientras tanto
+    throw e;
+  }
   return true;
 }
 

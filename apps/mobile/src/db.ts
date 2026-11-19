@@ -18,16 +18,35 @@
  */
 import { getKey, open as openAtRest, seal } from './at-rest';
 import * as SQLite from 'expo-sqlite';
+import Constants from 'expo-constants';
+import { nuevoId } from './ids';
+import { DB_NAME, realEnv } from './db-backup';
+import { applyCacheVersion, LATEST_VERSION, migrate, type MigratorDb, type SqlRunner } from './db-migrations';
+import { getSafeMode, guardQueueWrite, setSafeMode } from './safe-mode';
 
 /**
- * Sube cuando cambia la forma de `cache` o de la cola. Al no coincidir se borra el caché **y la cola**.
+ * Versión del esquema = la de la **última migración registrada** (`db-migrations.ts`). **No se puede subir a mano**:
+ * subirla exige una migración numerada con su prueba (`db-rules.test.ts`). La cola y los mapas de ids **jamás** se
+ * descartan por cambiar de versión (F16 · P0-A); lo único descartable por versión es el caché (`CACHE_VERSION`).
  *
- * 3 (F4/08 · sin caso): desaparecen los tipos de caché `case`/`case.detail` y de cola `case.activity`, y las
- * acciones pierden el `caseId`. **Alcance dev-only: no hay teléfonos con colas reales**, así que no se migra
- * nada — se descarta (decisión confirmada 2026-10-03). Antes de la versión 3 la cola sobrevivía a todo cambio.
+ * Historia: 3 (F4/08 · sin caso) fue la última versión previa al framework; entonces un cambio de versión borraba la cola
+ * (alcance dev-only). Esas bases se reconocen como línea base v3 y migran a 4 sin perder nada.
  */
-export const SCHEMA_VERSION = 3;
-const DB_NAME = 'kobrax.db';
+export const SCHEMA_VERSION = LATEST_VERSION;
+
+/** Adapta la base de `expo-sqlite` a la interfaz mínima que usa el migrador (que no importa nada nativo). */
+function asMigratorDb(db: SQLite.SQLiteDatabase): MigratorDb {
+  const runner = (d: SQLite.SQLiteDatabase): SqlRunner => ({
+    execAsync: (sql) => d.execAsync(sql),
+    runAsync: (sql, params = []) => d.runAsync(sql, params as SQLite.SQLiteBindParams),
+    getFirstAsync: <T>(sql: string, params: unknown[] = []) => d.getFirstAsync<T>(sql, params as SQLite.SQLiteBindParams),
+    getAllAsync: <T>(sql: string, params: unknown[] = []) => d.getAllAsync<T>(sql, params as SQLite.SQLiteBindParams),
+  });
+  return {
+    ...runner(db),
+    withExclusiveTransactionAsync: (task) => db.withExclusiveTransactionAsync(async (txn) => task(runner(txn as unknown as SQLite.SQLiteDatabase))),
+  };
+}
 
 /**
  * Qué guarda cada fila del caché.
@@ -181,29 +200,36 @@ function open(): Promise<SQLite.SQLiteDatabase> {
       );
       CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     `);
-    await ensureVersion(db);
-    await upgradeToSealed(db);
+    await ensureSchema(db);
+    // En modo seguro la cola NO se toca (ni siquiera para sellarla): se conserva tal cual para una versión que sí la entienda.
+    if (!getSafeMode()) await upgradeToSealed(db);
     return db;
   })();
   return dbPromise;
 }
 
 /**
- * Si la versión del esquema no coincide, se tira el caché Y LA COLA (y los mapas de ids locales de `meta`, que
- * sólo tienen sentido con su cola) y se re-hidrata. Es una decisión dev-only (F4/08): no hay teléfonos con trabajo
- * real sin entregar, y migrar los ítems con `caseId` a su forma por crédito no vale el código. Con teléfonos
- * reales habría que volver a una migración de la cola ANTES de subir la versión.
- *
- * Una base nueva (sin `schema_version`) no tiene nada que borrar, pero el borrado es inocuo.
+ * Lleva la base a la última versión **sin descartar nunca la cola ni los mapas de ids** (`db-migrations.ts`): respaldo
+ * validado → migración atómica → caché. Si no se puede, entra en **modo seguro** (`safe-mode.ts`): la app abre, la cola
+ * queda intacta y sin escritura, y se avisa al cobrador. `meta.schema_version` se deja en `'3'` a propósito (ver el módulo).
  */
-async function ensureVersion(db: SQLite.SQLiteDatabase): Promise<void> {
-  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM meta WHERE key = ?', ['schema_version']);
-  if (row?.value === String(SCHEMA_VERSION)) return;
-  await db.runAsync('DELETE FROM cache');
-  await db.runAsync('DELETE FROM queue');
-  await db.runAsync('DELETE FROM meta');
-  await db.runAsync('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)', ['schema_version', String(SCHEMA_VERSION)]);
+async function ensureSchema(db: SQLite.SQLiteDatabase): Promise<void> {
+  const mdb = asMigratorDb(db);
+  const result = await migrate(mdb, realEnv());
+  if (result.status === 'safe') {
+    setSafeMode(result.reason);
+    return;
+  }
+  await applyCacheVersion(mdb);
 }
+
+/** Abre la base (y con ella migra o entra en modo seguro). Idempotente: la apertura se hace una sola vez por proceso. */
+export async function ensureDbReady(): Promise<void> {
+  await open();
+}
+
+/** Versión de la app que escribe una fila (diagnóstico de migraciones). */
+const writerVersion = () => Constants.expoConfig?.version ?? 'unknown';
 
 // ── Cifrado en reposo (0.7) ───────────────────────────────────────────────────
 
@@ -403,9 +429,11 @@ export async function enqueue(input: {
   idempotencyKey?: string;
 }): Promise<number> {
   const db = await open();
+  guardQueueWrite();
+  // `op_id` (P0-A, D-17): la clave de idempotencia si la hay, o un id propio. Aún nadie lo lee; lo usará el modelo D+R (P2).
   const res = await db.runAsync(
-    'INSERT INTO queue (user_id, kind, payload, idempotency_key, created_at) VALUES (?, ?, ?, ?, ?)',
-    [input.userId, input.kind, await sealQueue(input.payload), input.idempotencyKey ?? null, Date.now()],
+    'INSERT INTO queue (user_id, kind, payload, idempotency_key, created_at, op_id, payload_version, app_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [input.userId, input.kind, await sealQueue(input.payload), input.idempotencyKey ?? null, Date.now(), input.idempotencyKey ?? nuevoId(), 1, writerVersion()],
   );
   return res.lastInsertRowId;
 }
@@ -413,6 +441,8 @@ export async function enqueue(input: {
 /** Lo pendiente de un cobrador, **en orden de inserción** (riesgo R5: nunca por timestamp). */
 export async function pending(userId: string): Promise<QueueRow[]> {
   const db = await open();
+  // Modo seguro: la cola no se drena (no se podría confirmar ni descartar nada); sigue en disco intacta.
+  if (getSafeMode()) return [];
   const rows = await db.getAllAsync<{
     id: number;
     user_id: string;
@@ -454,6 +484,7 @@ export async function pendingCount(userId: string): Promise<number> {
  */
 export async function updatePayload(id: number, payload: unknown): Promise<void> {
   const db = await open();
+  guardQueueWrite();
   await db.runAsync('UPDATE queue SET payload = ? WHERE id = ?', [await sealQueue(payload), id]);
 }
 
@@ -471,12 +502,14 @@ export async function setMeta(key: string, value: string): Promise<void> {
 /** Salió bien: recién ahí se borra de la cola. */
 export async function dequeue(id: number): Promise<void> {
   const db = await open();
+  guardQueueWrite();
   await db.runAsync('DELETE FROM queue WHERE id = ?', [id]);
 }
 
 /** Falló: se cuenta el intento y se guarda el motivo. **El ítem NO se borra jamás por fallar.** */
 export async function markFailed(id: number, error: string): Promise<void> {
   const db = await open();
+  guardQueueWrite();
   await db.runAsync('UPDATE queue SET attempts = attempts + 1, last_error = ? WHERE id = ?', [error, id]);
 }
 
@@ -488,12 +521,30 @@ export async function markFailed(id: number, error: string): Promise<void> {
 export const REJECTED_ATTEMPTS = 99;
 export async function markRejected(id: number, error: string): Promise<void> {
   const db = await open();
+  guardQueueWrite();
   await db.runAsync('UPDATE queue SET attempts = ?, last_error = ? WHERE id = ?', [REJECTED_ATTEMPTS, error, id]);
 }
 
-/** Sólo para los tests y el borrado de datos del dispositivo. */
+/**
+ * **Sólo para los tests.** No lo llama ningún código de producción (lo verifica `db-rules.test.ts`) y se niega a correr
+ * fuera de jest: es el único `DELETE FROM queue` masivo que queda y no debe poder ejecutarse en un teléfono.
+ */
 export async function resetForTests(): Promise<void> {
+  if (process.env.NODE_ENV !== 'test') throw new Error('resetForTests solo se usa en pruebas');
   const db = await open();
   await db.execAsync('DELETE FROM cache; DELETE FROM queue; DELETE FROM meta;');
   dbPromise = null;
+  setSafeMode(null);
+}
+
+/**
+ * Payloads **ya descifrados** de toda la cola (de todos los usuarios) para el verificador de datos locales (`db-verify.ts`).
+ * Solo lectura. `null` = ilegible (sin llave o corrupto): se cuenta, nunca se borra.
+ */
+export async function queuePayloadsForVerification(): Promise<(string | null)[]> {
+  const db = await open();
+  const rows = await db.getAllAsync<{ payload: string }>('SELECT payload FROM queue');
+  const out: (string | null)[] = [];
+  for (const r of rows) out.push(await openSealed(r.payload));
+  return out;
 }

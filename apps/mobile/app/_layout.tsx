@@ -11,6 +11,9 @@ import { configureAgendaNotifications, itemIdOfNotification } from '@/agenda-not
 import { configurePushChannel, listenPushTokenRefresh, pushNotificationHandler, targetOfResponse } from '@/push.service';
 import { setPendingTarget } from '@/push-pending';
 import { UpgradeGate } from '@/upgrade-gate';
+import { SafeModeBanner } from '@/safe-mode-banner';
+import { ensureDbReady } from '@/db';
+import { verifyLocalDataNow } from '@/db-verify';
 import { COLORS } from '@/theme';
 
 const AWAY = /inactive|background/;
@@ -18,6 +21,13 @@ const AWAY = /inactive|background/;
 export default function RootLayout() {
   const appState = useRef(AppState.currentState);
   const leftAt = useRef<number | null>(null);
+
+  // Abre la base al arrancar: así la migración (y, si falla, el modo seguro) se resuelve antes de la primera pantalla.
+  useEffect(() => {
+    void ensureDbReady()
+      .then(() => verifyLocalDataNow()) // solo reporta contadores (fotos faltantes/huérfanas, llave): no borra nada
+      .catch(() => undefined);
+  }, []);
 
   // Avisos locales de la agenda: cómo se muestran y, al tocar uno, abrir la gestión de la que habla. Si la sesión está bloqueada, el
   // desbloqueo va primero (el aviso solo trae el id: el detalle pide sus datos con la sesión ya abierta).
@@ -83,6 +93,7 @@ export default function RootLayout() {
           fuera del shell. Montado ahí, el cobrador cobraba sin señal y no veía ninguna señal de
           que eso quedó guardado hasta volver a una tab. Se oculta solo cuando no hay nada que decir. */}
       <View style={{ flex: 1 }}>
+        <SafeModeBanner />
         <OfflineIndicator onPressPending={() => router.push('/pendientes')} />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.bg } }} />
         {/* Encima de todo: con la versión vencida (426) la app no sigue como si nada. Lo pendiente queda a salvo. */}

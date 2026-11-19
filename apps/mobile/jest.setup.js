@@ -19,13 +19,19 @@ jest.mock('@react-native-community/netinfo', () => ({
 }));
 
 jest.mock('expo-sqlite', () => ({
-  openDatabaseAsync: jest.fn(async () => ({
-    execAsync: jest.fn(async () => {}),
-    runAsync: jest.fn(async () => ({ lastInsertRowId: 0, changes: 0 })),
-    getFirstAsync: jest.fn(async () => null),
-    getAllAsync: jest.fn(async () => []),
-    withTransactionAsync: jest.fn(async (fn) => fn()),
-  })),
+  openDatabaseAsync: jest.fn(async () => {
+    const db = {
+      execAsync: jest.fn(async () => {}),
+      runAsync: jest.fn(async () => ({ lastInsertRowId: 0, changes: 0 })),
+      getFirstAsync: jest.fn(async () => null),
+      getAllAsync: jest.fn(async () => []),
+      withTransactionAsync: jest.fn(async (fn) => fn()),
+      // El migrador (P0-A) corre sus pasos dentro de una transacción exclusiva.
+      withExclusiveTransactionAsync: jest.fn(async (fn) => fn(db)),
+      closeAsync: jest.fn(async () => {}),
+    };
+    return db;
+  }),
 }));
 
 /**

@@ -15,7 +15,8 @@ jest.mock('expo-crypto', () => ({
   getRandomBytes: (n: number) => Uint8Array.from({ length: n }, (_, i) => (i * 13 + ++mockN) % 256),
 }));
 jest.mock('expo-sqlite', () => ({
-  openDatabaseAsync: jest.fn(async () => ({
+  openDatabaseAsync: jest.fn(async () => {
+    const db = {
     execAsync: jest.fn(async () => undefined),
     runAsync: jest.fn(async (q: string, a: unknown[] = []) => {
       mockSql.push({ query: q, args: a });
@@ -26,7 +27,11 @@ jest.mock('expo-sqlite', () => ({
       return { value: '3', ...((mockState.rows[0] as object | undefined) ?? {}) };
     }),
     getAllAsync: jest.fn(async (q: string) => (/FROM queue WHERE user_id/.test(q) || /FROM cache/.test(q) ? mockState.rows : [])),
-  })),
+    withExclusiveTransactionAsync: jest.fn(async (fn: (t: unknown) => Promise<void>) => fn(db)),
+    closeAsync: jest.fn(async () => undefined),
+    };
+    return db;
+  }),
 }));
 
 import { resetKeyForTests } from './at-rest';
@@ -43,8 +48,8 @@ beforeEach(async () => {
 const lastInsert = (table: string) => [...mockSql].reverse().find((s) => s.query.includes(`INTO ${table}`))!;
 
 describe('base cifrada', () => {
-  it('SCHEMA_VERSION no cambió: la cola vieja no se borra por cifrar', () => {
-    expect(SCHEMA_VERSION).toBe(3);
+  it('cifrar no sube la versión de esquema: la cola vieja no se borra por cifrar (solo la migración 4 la cambió, sin borrar)', () => {
+    expect(SCHEMA_VERSION).toBe(4);
   });
 
   it('el caché se guarda cifrado: ni nombre ni teléfono aparecen en el SQL', async () => {
