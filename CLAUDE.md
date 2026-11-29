@@ -34,8 +34,8 @@ kobrax/
 1. **Multi-tenant primero**: toda entidad operativa lleva `account_id`. Sin excepciones.
 2. **Security-first**: RLS en PostgreSQL activo en todas las tablas operativas.
 3. **Audit trail obligatorio**: toda mutación registra who/when/what/ip.
-4. **Offline-capable**: el mobile funciona sin internet; sync cuando hay conexión.
-5. **Evidencia inmutable**: foto, GPS y firma → SHA-256 hash guardado en DB al registrar.
+4. **Online y offline de primer nivel**: el mobile funciona sin internet y aprovecha la conexión cuando existe (envío directo; si no hay API, guarda localmente y sincroniza después, sin pérdidas ni duplicados). Detalle: `docs/epics/F16/PRINCIPIOS.md`.
+5. **Evidencia inmutable**: foto y GPS (y firma, si algún cliente la exige) quedan registrados; el **hash SHA-256 autoritativo lo calcula el servidor** sobre el archivo recibido y lo guarda en DB. El móvil no calcula hash.
 6. **TypeScript estricto**: `strict: true` en todos los tsconfig. No `any`.
 7. **Respuestas API estandarizadas**: siempre `{ data, meta, error }`.
 

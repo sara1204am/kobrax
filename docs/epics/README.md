@@ -27,6 +27,7 @@ alcance cerrado. Esta carpeta es la fuente de verdad operativa de cada fase.
 | EPIC-F12 | Hardening y cumplimiento | ⏳ Pendiente | RNF-01/02/03/04 |
 | [EPIC-F13](./EPIC-F13-organizacion-multi-oficina.md) | **Organización multi-oficina** (Nacional → Regional → Agencia) — arnés en [`F13/`](./F13/README.md) | 🚧 Arnés creado (G0); Discovery sin autorizar | A trazar en G1 |
 | [EPIC-F14](./F14/README.md) | **Roles y permisos** (web lista; móvil por alinear) | ⏳ Reservado; arranca tras F13/G2 | A trazar |
+| [EPIC-F16](./F16/README.md) | **Móvil al día**: migración Android para Play Store (P0) y luego módulo por módulo | 🚧 Arnés creado (G0); P0 en borrador, sin código | A trazar en G1 |
 
 Estados: 📋 Listo para iniciar · 🚧 En curso · ✅ Completado · ⏳ Pendiente (esqueleto)
 

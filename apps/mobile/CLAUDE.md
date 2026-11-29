@@ -3,7 +3,7 @@
 
 ## Contexto de Uso Crítico
 El cobrador opera en campo: zonas con señal débil, manos ocupadas, sol directo.
-La app DEBE funcionar sin internet. La UX debe ser de máxima simplicidad.
+La app DEBE funcionar sin internet **y** aprovechar la conexión cuando la hay: online y offline son experiencias de primer nivel (ver `docs/epics/F16/PRINCIPIOS.md`, que prevalece sobre este archivo). La UX debe ser de máxima simplicidad.
 
 ## Stack Mobile
 - React Native 0.74 + Expo SDK 51 · TypeScript strict
@@ -12,7 +12,7 @@ La app DEBE funcionar sin internet. La UX debe ser de máxima simplicidad.
   > (ver `components.tsx`). Esa es la base vigente; **no** se reintroduce NativeWind ni se migra a Tamagui/Paper.
 - **Navegación: expo-router** (file-based, sobre React Navigation) + Reanimated para transiciones
 - **expo-sqlite** — almacenamiento local offline (P6): una tabla `cache` genérica (descartable) y una `queue` (lo que aún no llegó al servidor), todo en `src/db.ts`, que es el único archivo que escribe SQL. **No es WatermelonDB** (ver `docs/epics/F10/plans/P6-offline-sync.md §4 D1`)
-- Expo Location (GPS) · Expo Camera + ImageManipulator (fotos ≤ 800 KB) · Expo FileSystem (firmas base64)
+- Expo Location (GPS, solo primer plano) · **expo-image-picker** (cámara) + expo-image-manipulator (fotos ≤ 800 KB) · Expo FileSystem (copia durable de fotos pendientes en `queue-photos/`). **No hay `expo-camera` ni captura de firma** (la API acepta evidencia `SIGNATURE`; el móvil no la implementa — decisión D-10 de F16)
 - NetInfo (conectividad) · Zustand (estado global) · React Query + sync layer propio (F10)
 
 ### Capa de UI premium (calidad sin peso) — decisión 2026-06-18
@@ -29,16 +29,20 @@ offline-first ni la simplicidad del cobrador. Lo premium viene del **craft**, no
 2. **Gama baja → presupuesto de performance explícito.** Arranque < 2 s, listas a 60 fps, animación **solo** en UI thread (Reanimated, nunca `Animated` de JS), y desactivable si el device es lento o `Reduce Motion` está activo.
 3. **Premium ≠ recargado → animación con propósito.** Cada microinteracción confirma una acción (press, check al guardar pago, slide del banner). Animación sin función = batería gastada + percepción de lento.
 
-## Principio Offline-First (NO NEGOCIABLE)
+## Principio Online y Offline de primer nivel (NO NEGOCIABLE)
 ```
-Toda acción del cobrador:
-1. Se guarda PRIMERO en la base local (expo-sqlite): la acción entra a la cola (`queue`)
-2. Queda marcada como pendiente de subir (la hoja «Pendientes» la lista)
-3. Se muestra en UI inmediatamente (optimistic update)
-4. Cuando hay internet → SyncService sube los cambios
-5. Conflictos: last-write-wins con timestamp del servidor
+Modelo D+R (aprobado en concepto 2026-11-18; diseño: docs/epics/F16/DISENO-DR.md):
+1. DIARIO PREVIO: la intención se escribe en la base local (expo-sqlite, tabla `queue`) ANTES de cualquier red.
+2. ENVÍO DIRECTO: si la API responde, se envía en el acto (no se espera a que drene la cola).
+3. COLA DE RESPALDO: sin red, API caída o resultado desconocido → queda pendiente y se entrega al recuperar
+   la API, en orden por entidad y con la MISMA clave de idempotencia (sin duplicados).
+4. Estados visibles: Guardado en el teléfono · Enviando · Pendiente · Confirmado · Rechazado · Requiere tu atención.
+5. Conflictos: EL SERVIDOR MANDA. No hay last-write-wins: 409/422/404 se muestran como rechazo explicado.
+6. Sesión vencida NO es offline: la acción se conserva y se reanuda tras entrar.
 
-NUNCA bloquear una acción del cobrador esperando respuesta de red.
+Estado HOY (verificado 2026-11-18): la app ya envía directo y encola solo ante `offline`. TODAVÍA NO existen
+el diario previo, el estado «Confirmado» ni la sonda de la API (F16 P2). Nunca se borra una acción
+pendiente por un cambio de versión de la app (F16 P0-A). No bloquear al cobrador más allá del presupuesto de envío.
 ```
 
 ## Estructura de Carpetas
@@ -125,64 +129,43 @@ Caption: 12px / 400 / k-text-muted  ← mínimo absoluto
 ```tsx
 // Siempre captura: foto + GPS + timestamp
 // Comprime foto a max 800KB antes de guardar
-// Calcula SHA-256 del buffer original ANTES de comprimir
-// Hash se guarda en DB; foto comprimida se sube a S3
+// El HASH AUTORITATIVO (SHA-256) lo calcula el SERVIDOR sobre el archivo recibido (uploads.service.ts).
+// El móvil NO calcula hash. La foto se comprime y se sube a la API (hoy el servidor la guarda en disco local; S3/R2 no está implementado).
 ```
 
-**SignatureCapture**
-```tsx
-// Canvas de firma con expo-signature-canvas
-// Exporta como PNG base64
-// Hash SHA-256 generado del base64
-// Timestamp del dispositivo + coordenadas GPS incluidos
-```
+**SignatureCapture** — NO IMPLEMENTADO (decisión D-10 de F16). La API acepta evidencia `SIGNATURE`; el móvil no la captura. Solo se construye si un cliente/banco la exige.
 
 **OfflineIndicator**
 ```tsx
 // Banner rojo/amarillo cuando no hay internet
-// Muestra: "Sin conexión · X acciones pendientes de sync"
+// Muestra: "Sin conexión · X acciones pendientes de enviar"
 // Solo informativo, NO bloquea ninguna acción
 ```
 
-## Permisos Requeridos (app.json)
-```json
-{
-  "plugins": [
-    ["expo-location", { "locationAlwaysAndWhenInUsePermission": "Kobrax necesita tu ubicación para registrar visitas de cobranza" }],
-    ["expo-camera", { "cameraPermission": "Kobrax necesita la cámara para registrar evidencia de visitas" }]
-  ],
-  "android": {
-    "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "CAMERA"]
-  }
-}
-```
+## Permisos Android (verificado en `app.json`, 2026-11-18)
+`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` (solo primer plano) y `POST_NOTIFICATIONS`. La cámara se usa vía `expo-image-picker`. Ningún permiso nuevo sin una ficha (`docs/epics/F16/PRINCIPIOS.md §4`): no `READ_CONTACTS`, ni ubicación en segundo plano, ni alarmas exactas, ni calendario sin decisión escrita.
 
 ## Flujo de Evidencia Digital
 ```
 1. Cobrador toca "Registrar Visita"
 2. App obtiene GPS → lat, lng, accuracy, timestamp
-3. Si se requiere foto → CameraCapture
-   a. Captura imagen
-   b. Calcula SHA-256 del buffer original
-   c. Comprime a max 800KB (ImageManipulator)
-   d. Guarda en la cola local (expo-sqlite), pendiente de subir
-4. Si se requiere firma → SignatureCapture
-   a. Canvas de firma
-   b. Export PNG base64
-   c. SHA-256 del base64
-5. Actividad guardada localmente
-6. SyncService sube cuando hay conexión
-7. API verifica hash antes de persistir → rechaza si hash no coincide
+3. Si se requiere foto → cámara (expo-image-picker)
+   a. Compresión a max 800KB (ImageManipulator)
+   b. COPIA a documentDirectory/queue-photos/ (no se borra sola)
+   c. Entra a la cola local junto con la visita
+4. Se envía directo si la API responde; si no, queda pendiente
+5. El SERVIDOR calcula el SHA-256 del archivo recibido y lo guarda (uploads.service.ts)
+6. Foto ausente al enviar → fallo EXPLÍCITO (photo.lost), nunca silencioso
 ```
 
-## SyncService (lógica central)
-```typescript
-// Ejecuta cada 30 segundos si hay internet
-// Cola de sync: FIFO por createdAt
-// Retry: 3 intentos con backoff exponencial
-// Conflictos: resolver con timestamps
-// En error de auth: redirigir a login
-// Nunca perder datos locales ante fallo de sync
+## Sincronización (estado real y objetivo)
+```
+HOY (verificado): NO hay temporizador de 30 s ni backoff de 3 intentos. La cola se drena al volver a
+primer plano, al cambiar la conectividad y por acción manual (Más › Pendientes). Todo 4xx salvo 408/429/426
+es rechazo definitivo; un 401 conserva la cola.
+OBJETIVO (F16 P2, docs/epics/F16/DISENO-DR.md): commit() único, envío directo, sonda GET /health/live,
+backoff con jitter, orden por entidad, idempotencia por op_id, estados visibles. El servidor manda.
+Sin tareas en segundo plano (no se asume). Nunca perder datos locales ante fallo de sync.
 ```
 
 ## Seguridad Mobile
