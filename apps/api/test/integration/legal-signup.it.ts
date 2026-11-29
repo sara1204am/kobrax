@@ -15,6 +15,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { PrismaClient } from '@prisma/client';
 import { API, db, freshDatabase, resetRateLimits, startApi, stopApi } from './harness';
+import { newInvitationCode } from '../../src/modules/auth/invitation-code';
 
 const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex');
 
@@ -160,8 +161,6 @@ describe('Legal · registro público', () => {
 });
 
 describe('Legal · aceptación de invitación', () => {
-  const CODE = 'K7F29QX3TM';
-
   async function invitar() {
     const owner = await prisma.userAccount.findFirstOrThrow({ where: { isOwner: true }, select: { accountId: true } });
     const role = await prisma.role.findUniqueOrThrow({ where: { name: 'COLLECTOR' } });
@@ -170,7 +169,7 @@ describe('Legal · aceptación de invitación', () => {
       data: { email, passwordHash: 'x', status: 'PENDING', requiresPasswordChange: true, profile: { create: { firstName: 'Invitada', lastName: 'Prueba' } } },
     });
     await prisma.userAccount.create({ data: { userId: user.id, accountId: owner.accountId, roleId: role.id } });
-    const code = `${CODE}`.replace(/.$/, String(Math.floor(Math.random() * 10)));
+    const code = newInvitationCode(); // único: invitaciones anteriores quedan vigentes en la base
     await prisma.passwordResetToken.create({
       data: { userId: user.id, tokenHash: sha(code), expiresAt: new Date(Date.now() + 86_400_000) },
     });
