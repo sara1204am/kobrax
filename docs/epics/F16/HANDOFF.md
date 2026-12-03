@@ -1,5 +1,18 @@
 # F16 · HANDOFF
 
+## Sesión 2026-12-03 (tarde) — plan de P0-B
+- **Dónde quedó:** `plans/P0-B-sdk-51-a-54.md` v2 reescrito contra el código de hoy; **G4 PASS (usuaria)**. PR #52 (hotfix → `dev`) abierto, sin mergear.
+- **Decisión aprobada:** D-22 · React 19 → subir la web a Next 15 (va dentro de la rama de SDK 53: una sola versión de React).
+- **Falta:** merge de #52 (usuaria) y APK desde `dev`; salto 52.
+- **Siguiente paso autorizado:** T1 y T2 del plan; luego T3 (usuaria, teléfono).
+
+## Sesión 2026-12-03 — P0-A cerrada
+- **Dónde quedó:** P0-A **cerrada por la usuaria** (G5–G7 PASS con límites: modo seguro ante versión futura solo en pruebas automáticas · tiempos de migración y respaldo sin medir · reglas de respaldo sin probar con un respaldo real · la corrección posterior a la revisión (`f5ef47d`) sin repetir en teléfono ni re-revisar). Rama `f16/p0a-datos-locales` con push, **sin PR ni merge**. En el teléfono de la usuaria: APK `…-f16-p0a-fix3.apk`.
+- **Urgente:** PR de `hotfix/mobile-lectura-offline` → `dev` (lo guardado sin conexión no se puede enviar en `dev` ni en producción); después, APK nuevo desde `dev`.
+- **Abierto, fuera de P0-A:** la descarga sin conexión queda incompleta sin avisar («Mesa Verde»; `sync/hydrate.ts` salta errores y marca «Listo»), baja todo cada vez y corta en 150 clientes. Falta decidir si se anota como fase propia. «Trabaja sin conexión» no tiene botón para seguir.
+- **SDK:** `f16/p0b-sdk52` compila pero **no tiene las correcciones del 2026-12-03** ni se probó en teléfono; `f16/p0b-sdk53` a medias (web rota).
+- **Siguiente paso autorizado:** ninguno. La usuaria retoma por la tarde. Pendiente de ella: PR urgente, probar SDK 52, decidir React 19 (recomendado: subir la web).
+
 ## Sesión 2026-11-19 — P0-A ejecutada en rama (código móvil)
 - **Dónde quedó:** G3 y G4 (solo P0-A) en PASS por la usuaria; rama `f16/p0a-datos-locales` (desde `dev`, commits locales, sin push). Código y pruebas de P0-A terminados; **pruebas en teléfono pendientes**. El code review (G6, nivel medio) encontró 10 puntos; ver `plans/P0-A` §17 para lo corregido.
 - **Terminado:** motor de migraciones (`db-migrations.ts`) con respaldo validado, diario, modo seguro y migración 4 aditiva; `db.ts` sin borrado por versión; plugin de reglas de respaldo (`allowBackup` sigue `true`, pero las reglas excluyen todo); verificador de fotos/llave; reglas de repo. Evidencia: `execution/VERIFICATIONS.md`; desviaciones: `plans/P0-A` §17.

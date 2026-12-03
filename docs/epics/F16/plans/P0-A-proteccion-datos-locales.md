@@ -215,3 +215,15 @@ Todo en `f16/p0a-datos-locales`, commits atómicos, cada uno con su prueba verde
 - **Corrección 2:** `drain` envía solo lo que quedó «Rechazado» por ilegible cuando ya se lee (`sync.service.ts`, `rejection.ts`).
 - **Evidencia:** `execution/VERIFICATIONS.md` (95 suites / 1102 pruebas, `tsc` móvil; pruebas en teléfono del 2026-12-02).
 - **Pendiente:** V-A8; llevar la corrección a `dev` y producción (rama de hotfix aparte); code review de este cambio.
+
+## 19. CIERRE (2026-12-03) — G5, G6, G7
+Orden de la usuaria: «cierra P0-A», con los límites de abajo a la vista. Sustituye lo «pendiente» de §17 y §18.
+
+| Gate | Estado | Evidencia |
+|---|---|---|
+| G5 | **PASS con límites** | Sobre `f5ef47d`: `jest` móvil 95 suites / 1104; suites de V-A 8 / 75; `tsc` móvil y web sin errores. V-A7 y V-A8 en teléfono. Regresión del gratuito individual: `db-migrations.test.ts` «un mismo usuario y varios usuarios» |
+| G6 | **PASS con límite** | Revisión de P0-A (§17.1) y de las correcciones del 2026-12-02: 2 fallos corregidos en `f5ef47d`; el riesgo de duplicar un pago recargado a mano queda **aceptado** (solo había datos de prueba). `f5ef47d` no se re-revisó. HUB H16-006/025/026/036 actualizado |
+| G7 | **PASS** | `STATUS`, `HANDOFF`, `HUB`, `SECURITY-VERIFICATIONS`, este plan. `DATA-RETENTION §2` sin cambios: P0-A no altera qué se conserva. P0-B **no** se abre |
+
+**Límites aceptados:** modo seguro ante versión futura solo en pruebas automáticas · tiempos de migración y respaldo sin medir · reglas de respaldo sin probar con un respaldo real · la corrección posterior a la revisión (`f5ef47d`) sin repetir en teléfono ni re-revisar · V-A10 real solo la primera mitad (APK anterior sobre base nueva). `db-backup.ts` no se observó directamente en el teléfono.
+**Antes de publicar a usuarios finales** siguen sin verificar el manifiesto fusionado del AAB y el respaldo real (P0-C).
