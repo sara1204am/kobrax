@@ -48,3 +48,17 @@
 - **Descarga sin conexión incompleta · 2026-12-03 (observado, sin causa confirmada):** «Mesa Verde» no se podía elegir en agenda sin red; en el teléfono había 28 créditos en cartera y 21 fichas de mora. En el código, `sync/hydrate.ts` salta sin avisar un cliente que responde con error y marca el paso como correcto. No es de P0-A; **abierto**.
 - **Revisión de código de las correcciones (`8c7eb85~1..35fc041`) · 2026-12-03:** dos fallos confirmados: una fila recuperada con un fallo pasajero no volvía a reintentarse, y seguía mostrando «Rechazado»/«Descartar» hasta enviarse. Corregido al leer la fila (`pendingActions` + `db.clearFailure`); 95 suites / 1104, `tsc` móvil. **Sin probar en teléfono.** Riesgo de duplicado si el pago se recargó a mano: aceptado por la usuaria (solo hay pruebas suyas).
 - **Cierre de P0-A · 2026-12-03:** `fix3` instalado encima en el SM-A256E (hash igual al archivo, logcat sin errores; la usuaria: «abre bien»). Sobre `f5ef47d`: `npx jest` 95 suites / 1104; `db-migrations|db-open-order|db-safe-mode|db-verify|db-rules|plugins|at-rest` 8 / 75; `tsc --noEmit` móvil y web sin salida. Las filas «NO VERIFICADO» de arriba para V-A7 y V-A8 quedan superadas por las entradas del 2026-12-02/03. **P0-A cerrada** (`plans/P0-A` §19).
+
+## 2026-12-03 · P0-B salto 52 (T1, T2) · `f16/p0b-sdk52` con P0-A mergeada
+
+| Qué | Resultado | Estado |
+|---|---|---|
+| `tsc --noEmit` móvil y web | exit 0 | PASS |
+| `jest` móvil | `Test Suites: 95 passed, 95 total` · `Tests: 1104 passed, 1104 total` | PASS |
+| `vitest run` web | `Test Files 161 passed (161)` · `Tests 1663 passed (1663)` | PASS |
+| `pnpm build` web | termina y lista las rutas | PASS |
+| `expo-doctor` | `17/18 checks passed`; falla Metro (`watchFolders`, `disableHierarchicalLookup`) | **FAIL** (abierto) |
+| `prebuild --clean` + `assembleRelease` arm64 | `BUILD SUCCESSFUL in 35m 32s` | PASS |
+| `aapt` | `minSdk 24`, `targetSdk 34`, `compileSdk 35` (36 llega en el salto 54) | informativo |
+| Permisos y reglas de respaldo/pinning vs APK `fix3` | idénticos | PASS |
+| Teléfono (T3) · push remoto (sin `google-services.json`) | sin probar | pendiente |

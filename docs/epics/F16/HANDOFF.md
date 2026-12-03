@@ -1,5 +1,11 @@
 # F16 · HANDOFF
 
+## Sesión 2026-12-03 (noche) — salto 52 compilado
+- **Dónde quedó:** T1 y T2 hechas en `f16/p0b-sdk52` (commits locales, sin push). Falta **T3: prueba en teléfono (usuaria)** con `kobrax-1.1.0-10100-release-arm64-f16-p0b-sdk52.apk`.
+- PR #52 mergeado a `dev` (`c28c1f6`); falta APK desde `dev`. Producción sin cambios.
+- Abierto: `expo-doctor` 17/18 (Metro).
+- **Siguiente paso autorizado:** ninguno para el agente hasta el resultado de T3.
+
 ## Sesión 2026-12-03 (tarde) — plan de P0-B
 - **Dónde quedó:** `plans/P0-B-sdk-51-a-54.md` v2 reescrito contra el código de hoy; **G4 PASS (usuaria)**. PR #52 (hotfix → `dev`) abierto, sin mergear.
 - **Decisión aprobada:** D-22 · React 19 → subir la web a Next 15 (va dentro de la rama de SDK 53: una sola versión de React).
