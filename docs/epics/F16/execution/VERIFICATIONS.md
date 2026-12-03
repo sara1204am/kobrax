@@ -62,3 +62,5 @@
 | `aapt` | `minSdk 24`, `targetSdk 34`, `compileSdk 35` (36 llega en el salto 54) | informativo |
 | Permisos y reglas de respaldo/pinning vs APK `fix3` | idénticos | PASS |
 | Teléfono (T3) · push remoto (sin `google-services.json`) | sin probar | pendiente |
+
+**T3 (2026-12-03, usuaria, Samsung SM-A256E):** instalado encima de `fix3` (`adb install -r`, datos conservados) y reporta «ya probé, todo funciona». Sin detalle por paso. Push remoto y rechazo de certificado ajeno **no probados**.
