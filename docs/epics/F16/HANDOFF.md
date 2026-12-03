@@ -1,5 +1,11 @@
 # F16 · HANDOFF
 
+## Sesión 2026-12-03 (tarde) — plan de P0-B
+- **Dónde quedó:** `plans/P0-B-sdk-51-a-54.md` v2 reescrito contra el código de hoy; **G4 PASS (usuaria)**. PR #52 (hotfix → `dev`) abierto, sin mergear.
+- **Decisión aprobada:** D-22 · React 19 → subir la web a Next 15 (va dentro de la rama de SDK 53: una sola versión de React).
+- **Falta:** merge de #52 (usuaria) y APK desde `dev`; salto 52.
+- **Siguiente paso autorizado:** T1 y T2 del plan; luego T3 (usuaria, teléfono).
+
 ## Sesión 2026-12-03 — P0-A cerrada
 - **Dónde quedó:** P0-A **cerrada por la usuaria** (G5–G7 PASS con límites: modo seguro ante versión futura solo en pruebas automáticas · tiempos de migración y respaldo sin medir · reglas de respaldo sin probar con un respaldo real · la corrección posterior a la revisión (`f5ef47d`) sin repetir en teléfono ni re-revisar). Rama `f16/p0a-datos-locales` con push, **sin PR ni merge**. En el teléfono de la usuaria: APK `…-f16-p0a-fix3.apk`.
 - **Urgente:** PR de `hotfix/mobile-lectura-offline` → `dev` (lo guardado sin conexión no se puede enviar en `dev` ni en producción); después, APK nuevo desde `dev`.

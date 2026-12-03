@@ -8,7 +8,7 @@
 | G1 Discovery (épica) | **Sustancialmente cerrado; pendiente de tu confirmación** | `DISCOVERY-G1.md` (+ §9 adiciones v3). Quedan **D** puntuales (abajo). Cada módulo repite su G1 antes de su plan |
 | G2 Arquitectura | **NO autorizado** | Propuesta: `DISENO-DR.md` (D+R, aprobado en concepto), migraciones (`plans/P0-A-…`), `COMPARATIVA-SDK.md` |
 | G3 Roadmap | **PASS (confirmado por la usuaria 2026-11-19)** | `ROADMAP.md` v3; orden y D-3 aprobados |
-| G4 Planes | **PASS solo para P0-A (2026-11-19)** | `plans/P0-A-…` validado (§16). `P0-B-…`, `P0-C-…` siguen en borrador, **sin G4** |
+| G4 Planes | **PASS solo para P0-A (2026-11-19)** | `plans/P0-A-…` validado (§16). **PASS para P0-B (2026-12-03)**. `P0-C-…` sigue en borrador, **sin G4** |
 | G5–G7 de **P0-A** | **PASS con límites (cerrada por la usuaria 2026-12-03)** | `execution/VERIFICATIONS.md` · `plans/P0-A-…` §19. Límites: modo seguro ante versión futura solo en pruebas automáticas · tiempos de migración y respaldo sin medir · reglas de respaldo sin probar con un respaldo real · la corrección posterior a la revisión (`f5ef47d`) sin repetir en teléfono ni re-revisar |
 
 ## Fases de F16 (estado formal)
@@ -21,7 +21,7 @@
 **Documentos de la fase:** `SECURITY-PRIVACY.md` (rector) · `REQUISITOS-NORMATIVOS.md` · `DATA-INVENTORY.md` · `DATA-RETENTION.md` · `PERMISSIONS-MATRIX.md` · `SECURITY-VERIFICATIONS.md`. **Cumplimiento declarado: ninguno** (ni GDPR, ni Play, ni MASVS); textos legales 0.1.0 sin revisión de abogado.
 
 ## Fase vigente
-**Ninguna.** P0-A cerrada el 2026-12-03 en `f16/p0a-datos-locales` (con push, sin PR). **P0-B no está abierta:** necesita G4 y la decisión sobre React 19 y la web (`execution/NOCHE-2026-12-02.md` §3).
+**P0-B en ejecución (salto 52).** P0-A cerrada el 2026-12-03 en `f16/p0a-datos-locales` (con push, sin PR). G4 de P0-B y D-22 (subir la web) aprobados el 2026-12-03.
 
 ## Tareas de documentación
 | ID | Tarea | Estado |

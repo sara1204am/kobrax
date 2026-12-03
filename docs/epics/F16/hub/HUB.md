@@ -40,4 +40,5 @@ Una fila por punto donde el móvil depende de otra capa. Certeza: V/I/D (`DISCOV
 | H16-034 | Sin tombstones/revocaciones/`since` para sincronizar eliminaciones | API | V | P1-D, D-S5 |
 | H16-035 | Archivos en disco local de la API (sin S3/R2, sin cifrar, sin respaldo) | `uploads.service.ts` | V | P1-D, D-S8 |
 | H16-036 | **`allowBackup="true"` sin `dataExtractionRules`/`fullBackupContent`** | manifiesto generado con `expo prebuild` (2026-11-18) | V — resuelto en P0-A (reglas en `prebuild` y lint); manifiesto del AAB **sin verificar** (P0-C) | P0-A |
+| H16-038 | Versión única de React para web y móvil (`pnpm.overrides`, `node-linker=hoisted`); subir SDK 53 obliga a Next 15 | `package.json` raíz, `.npmrc` | V (2026-12-03) | P0-B |
 | H16-037 | `SCOPE_RLS_MODE`/`PII_MOBILE_MASK` en prod | `env.validation.ts` | D | P1-D, P3 |
