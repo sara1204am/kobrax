@@ -1,4 +1,10 @@
-// Desde SDK 52 Expo detecta el monorepo pnpm solo (workspaces y `node_modules` de la raíz): sin ajustes manuales.
+// Desde SDK 52 Expo detecta el monorepo pnpm solo. Se **añade** la raíz a lo observado (sin quitar nada de Expo) porque en
+// Windows se compila con `EXPO_NO_METRO_WORKSPACE_ROOT=1`, que apaga esa detección y deja fuera `packages/shared`.
 const { getDefaultConfig } = require('expo/metro-config');
+const path = require('path');
 
-module.exports = getDefaultConfig(__dirname);
+const config = getDefaultConfig(__dirname);
+const workspaceRoot = path.resolve(__dirname, '../..');
+if (!config.watchFolders.includes(workspaceRoot)) config.watchFolders = [...config.watchFolders, workspaceRoot];
+
+module.exports = config;
