@@ -10,6 +10,9 @@
  * El resto de los errores conserva el mensaje del servidor: ya es específico y está en español.
  */
 
+/** Motivo de una fila que no se pudo leer. Queda guardado en `last_error`: `drain` lo reconoce si más tarde sí se lee. */
+export const UNREADABLE_REASON = 'el dato guardado está dañado y no se puede leer.';
+
 /** El alta no dice en qué oficina se registra (o dice una que no sirve): hay que elegir. */
 const OFFICE_MISSING = new Set(['CLIENT_BRANCH_UNRESOLVED', 'CLIENT_CREATE_AT_ROOT', 'CLIENT_BRANCH_INVALID']);
 

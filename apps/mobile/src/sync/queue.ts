@@ -27,6 +27,7 @@ import * as db from '../db';
 import { nuevoId } from '../ids';
 import { deleteQueuePhoto, persistPhoto, photoExists, type PendingPhoto } from '../queue-photos';
 import { uploadImage, type UploadResult } from '../uploads.service';
+import { UNREADABLE_REASON } from './rejection';
 import { addVisitEvidence, createVisit, type CreateVisitInput } from '../field.service';
 import { createPayment, type NewPayment } from '../payments.service';
 import {
@@ -754,10 +755,10 @@ export function parseAction(r: { kind: string; payload: string }): PendingAction
   try {
     raw = JSON.parse(r.payload);
   } catch {
-    return unsupported(r.kind, 'el dato guardado está dañado y no se puede leer.');
+    return unsupported(r.kind, UNREADABLE_REASON);
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return unsupported(r.kind, 'el dato guardado está dañado y no se puede leer.');
+    return unsupported(r.kind, UNREADABLE_REASON);
   }
   const obj = raw as Record<string, unknown>;
   const kind = typeof obj.kind === 'string' ? obj.kind : r.kind;
