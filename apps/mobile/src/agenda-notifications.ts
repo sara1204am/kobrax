@@ -22,7 +22,7 @@ const PREFIX = 'agenda:';
 /** Una sola vez, al arrancar: cómo se muestra un aviso con la app abierta y el canal de Android. */
 export async function configureAgendaNotifications(): Promise<void> {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowAlert: true, shouldPlaySound: false, shouldSetBadge: false }),
+    handleNotification: async () => ({ shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
   });
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, {

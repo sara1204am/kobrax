@@ -104,9 +104,9 @@ export function pushNotificationHandler(): Notifications.NotificationHandler {
     handleNotification: async (n) => {
       const data = readPushData(n.request.content.data);
       // Un aviso local de agenda no trae `uid`: sigue mostrándose como siempre.
-      if (!data) return { shouldShowAlert: true, shouldPlaySound: false, shouldSetBadge: false };
+      if (!data) return { shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false };
       const mine = isForUser(data, await getUserId());
-      return { shouldShowAlert: mine, shouldPlaySound: false, shouldSetBadge: false };
+      return { shouldShowAlert: mine, shouldShowBanner: mine, shouldShowList: mine, shouldPlaySound: false, shouldSetBadge: false };
     },
   };
 }
