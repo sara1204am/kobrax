@@ -37,6 +37,19 @@ describe('cifrado en reposo', () => {
     expect(await open(sealed)).toBe(plain);
   });
 
+  it('descifra sin `TextDecoder`: el motor del teléfono (Hermes) no lo trae y Node sí', async () => {
+    const original = globalThis.TextDecoder;
+    // Acentos, ñ, símbolo de 3 bytes y emoji de 4, más un tamaño como el de un caché real.
+    const plain = JSON.stringify({ nombre: 'Peña Ñúñez', nota: '€ 💰', relleno: 'á'.repeat(100_000) });
+    try {
+      delete (globalThis as { TextDecoder?: unknown }).TextDecoder;
+      const sealed = (await seal(plain))!;
+      expect(await open(sealed)).toBe(plain);
+    } finally {
+      globalThis.TextDecoder = original;
+    }
+  });
+
   it('el mismo texto cifrado dos veces da resultados distintos (nonce nuevo)', async () => {
     const a = await seal('hola');
     const b = await seal('hola');

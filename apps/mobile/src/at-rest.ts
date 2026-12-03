@@ -16,13 +16,20 @@
 import * as SecureStore from 'expo-secure-store';
 import * as Crypto from 'expo-crypto';
 import { xchacha20poly1305 } from '@noble/ciphers/chacha';
-import { bytesToHex, hexToBytes, utf8ToBytes, bytesToUtf8 } from '@noble/ciphers/utils';
+import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/ciphers/utils';
 
 export const ENC_PREFIX = 'enc1:';
 const KEY_NAME = 'kobrax.db.key';
 const NONCE_BYTES = 24;
 
 let keyPromise: Promise<Uint8Array | null> | null = null;
+
+/**
+ * Bytes UTF-8 → texto. **No usar `bytesToUtf8` de `@noble`**: necesita `TextDecoder`, que Hermes (RN 0.74) no trae; se cifraba
+ * bien y nada se podía descifrar. Jest corre en Node, que sí lo tiene. Lanza si los bytes no son UTF-8 válido.
+ */
+const bytesToText = (bytes: Uint8Array): string =>
+  decodeURIComponent(Array.from(bytes, (b) => (b < 16 ? '%0' : '%') + b.toString(16)).join(''));
 
 /** Para los tests. */
 export function resetKeyForTests(): void {
@@ -74,7 +81,7 @@ export async function open(stored: string): Promise<string | null> {
     const raw = hexToBytes(stored.slice(ENC_PREFIX.length));
     if (raw.length <= NONCE_BYTES) return null;
     const plain = xchacha20poly1305(key, raw.slice(0, NONCE_BYTES)).decrypt(raw.slice(NONCE_BYTES));
-    return bytesToUtf8(plain);
+    return bytesToText(plain);
   } catch {
     return null;
   }
