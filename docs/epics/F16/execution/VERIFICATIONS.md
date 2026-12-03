@@ -64,3 +64,17 @@
 | Teléfono (T3) · push remoto (sin `google-services.json`) | sin probar | pendiente |
 
 **T3 (2026-12-03, usuaria, Samsung SM-A256E):** instalado encima de `fix3` (`adb install -r`, datos conservados) y reporta «ya probé, todo funciona». Sin detalle por paso. Push remoto y rechazo de certificado ajeno **no probados**.
+
+## 2026-12-03 · P0-B salto 53 (T4–T6) · `f16/p0b-sdk53`
+
+| Qué | Resultado | Estado |
+|---|---|---|
+| Web `tsc` · `vitest` · `build` (Next 15.5.29, React 19.0.0) | exit 0 · 161 archivos / 1663 · 126 páginas | PASS |
+| Web `next start` sin API | públicas 200; panel sin sesión 307 a login | PASS (sin sesión iniciada) |
+| `pnpm audit --prod` | 65 high / 2 critical (en `dev`: 97 / 7); ninguno por `web`, `next` o `react` | informativo |
+| Móvil `tsc` · `jest` | exit 0 · 95 suites / 1104 | PASS |
+| `expo-doctor` | 18/18 | PASS |
+| APK, 1.er intento | FALLÓ: Metro no resolvía `@kobrax/shared` con `EXPO_NO_METRO_WORKSPACE_ROOT=1`; corregido | corregido |
+| APK arm64 release | compilado; `targetSdk 35`, arquitectura vieja | PASS |
+| Permisos y reglas vs APK 52 | mismas reglas de respaldo/pinning; 2 permisos menos (`ACTIVITY_RECOGNITION`, `READ_GSERVICES`) | PASS |
+| Web en pantalla con sesión · teléfono (T7) | sin probar | pendiente |

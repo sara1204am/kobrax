@@ -54,3 +54,9 @@ Tres principios; `PRINCIPIOS`, `DISCOVERY-G1`, `MATRIZ-WEB-MOVIL`, `FICHAS-DE-FA
 
 ## Sesión 2026-11-18 (1)
 Arnés mínimo (G0) y borrador de roadmap. Superado.
+
+## Sesión 2026-12-03 (noche, 2) — salto 53 compilado
+- `f16/p0b-sdk53` (commits locales, sin push): web a Next 15 + React 19 y móvil SDK 53. APK `kobrax-1.1.0-10100-release-arm64-f16-p0b-sdk53.apk`.
+- Falta T7: web con sesión y teléfono (usuaria). Comprobar Node del servidor antes de llevar la web a `dev`.
+- Propuesto a la usuaria, **sin su «dale» aún**: SDK 54 sin esperar T7, recorrido web, APK desde `dev`, comparación de colores.
+- Aprobado: D-23 (alinear colores web y app, aparte).
