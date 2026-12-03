@@ -57,12 +57,13 @@ jest.mock('../route-draft', () => ({
 
 import { drain, queueForLater, startSync } from './sync.service';
 import { useNetStore } from '../store/net';
+import { UNREADABLE_REASON } from './rejection';
 
 const item = (id: number, kind = 'payment', attempts = 0) => ({
   id,
   action: { kind },
   attempts,
-  lastError: null,
+  lastError: null as string | null,
   createdAt: id,
 });
 
@@ -149,6 +150,22 @@ describe('drain', () => {
     await drain('u1');
     expect(mockOps).toContain('send:payment');
     expect(mockOps).not.toContain('send:visit');
+  });
+
+  // Las versiones sin `TextDecoder` marcaban rechazado lo que no podían leer: ya legible, tiene que salir solo.
+  it('lo rechazado solo porque no se podía leer se envía solo cuando ya se lee', async () => {
+    mockCola.push({ ...item(1, 'payment', 99), lastError: `No soportado: ${UNREADABLE_REASON}` });
+    await drain('u1');
+    expect(mockOps).toContain('send:payment');
+  });
+
+  it('lo que SIGUE sin poder leerse, o rechazó el servidor, no se reintenta solo', async () => {
+    mockCola.push(
+      { ...item(1, 'unsupported', 99), lastError: `No soportado: ${UNREADABLE_REASON}` },
+      { ...item(2, 'visit', 99), lastError: 'El crédito ya está pagado' },
+    );
+    await drain('u1');
+    expect(mockOps.filter((o) => o.startsWith('send:'))).toEqual([]);
   });
 
   it('reintentar a mano ignora el techo de intentos', async () => {
