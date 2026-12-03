@@ -7,6 +7,7 @@ const mockMeta = new Map<string, string>();
 const mockPerm = { granted: false, canAskAgain: true };
 
 jest.mock('expo-notifications', () => ({
+  SchedulableTriggerInputTypes: { DATE: 'date' },
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(async () => null),
   getPermissionsAsync: jest.fn(async () => ({ ...mockPerm })),

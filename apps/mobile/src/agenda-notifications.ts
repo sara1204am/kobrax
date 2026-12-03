@@ -77,7 +77,7 @@ export async function syncAgendaReminders(items: AgendaListItem[], opts: { compl
       await Notifications.scheduleNotificationAsync({
         identifier: p.id,
         content: { title: p.title, body: p.body, data: { itemId: p.itemId } },
-        trigger: { date: p.at, ...(Platform.OS === 'android' ? { channelId: CHANNEL } : {}) },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: p.at, ...(Platform.OS === 'android' ? { channelId: CHANNEL } : {}) },
       });
     }
     // Con listas parciales los avisos se van sumando: si pasan del tope se quedan los más cercanos.
