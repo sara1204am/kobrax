@@ -66,6 +66,15 @@ describe('ForgotPasswordScreen (mobile)', () => {
   });
 });
 
+// De a un segundo: el siguiente tick se programa al redibujar (React 19 no redibuja a mitad de un `act`).
+function advanceSeconds(seconds: number) {
+  for (let i = 0; i < seconds; i++) {
+    act(() => {
+      jest.advanceTimersByTime(1_000);
+    });
+  }
+}
+
 describe('ForgotPasswordScreen · sobrevive a que la app pase al fondo (M-FOR-29)', () => {
   it('restaura "Revisa tu correo" con la cuenta según el reloj absoluto (20s → ~15s tras 5s)', async () => {
     const t0 = Date.now();
@@ -75,13 +84,9 @@ describe('ForgotPasswordScreen · sobrevive a que la app pase al fondo (M-FOR-29
     expect(screen.getByText(/Reenviar en (14|15)s/)).toBeTruthy();
     expect(screen.getByText('a***@kobrax.demo')).toBeTruthy();
 
-    act(() => {
-      jest.advanceTimersByTime(5_000);
-    });
+    advanceSeconds(5);
     expect(await screen.findByText(/Reenviar en (9|10)s/)).toBeTruthy();
-    act(() => {
-      jest.advanceTimersByTime(10_000);
-    });
+    advanceSeconds(10);
     expect(await screen.findByText('Reenviar enlace')).toBeTruthy();
   });
 

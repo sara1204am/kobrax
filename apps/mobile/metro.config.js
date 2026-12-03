@@ -1,16 +1,4 @@
-// Metro para monorepo pnpm: observa la raíz del workspace y resuelve sus node_modules.
+// Desde SDK 52 Expo detecta el monorepo pnpm solo (workspaces y `node_modules` de la raíz): sin ajustes manuales.
 const { getDefaultConfig } = require('expo/metro-config');
-const path = require('path');
 
-const projectRoot = __dirname;
-const workspaceRoot = path.resolve(projectRoot, '../..');
-
-const config = getDefaultConfig(projectRoot);
-config.watchFolders = [workspaceRoot];
-config.resolver.nodeModulesPaths = [
-  path.resolve(projectRoot, 'node_modules'),
-  path.resolve(workspaceRoot, 'node_modules'),
-];
-config.resolver.disableHierarchicalLookup = true;
-
-module.exports = config;
+module.exports = getDefaultConfig(__dirname);
