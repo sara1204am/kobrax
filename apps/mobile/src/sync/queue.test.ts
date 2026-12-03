@@ -19,6 +19,9 @@ const mockDb = {
   rewritten: [] as { id: number; payload: Record<string, unknown> }[],
   dequeued: [] as number[],
   meta: new Map<string, string>(),
+  rows: [] as unknown[],
+  cleared: [] as { id: number; error: string }[],
+  clearThrows: false,
 };
 const mockApi = {
   existingAttachments: [] as { fileHash: string }[],
@@ -112,7 +115,11 @@ jest.mock('../db', () => ({
     mockDb.enqueued.push(row);
     return mockDb.enqueued.length;
   }),
-  pending: jest.fn(async () => []),
+  pending: jest.fn(async () => mockDb.rows),
+  clearFailure: jest.fn(async (id: number, error: string) => {
+    if (mockDb.clearThrows) throw new Error('modo seguro');
+    mockDb.cleared.push({ id, error });
+  }),
   markRejected: jest.fn(async (id: number, error: string) => void mockDb.rejected.push({ id, error })),
   updatePayload: jest.fn(async (id: number, payload: Record<string, unknown>) => void mockDb.rewritten.push({ id, payload })),
   dequeue: jest.fn(async (id: number) => void mockDb.dequeued.push(id)),
@@ -173,7 +180,8 @@ jest.mock('../mora.service', () => ({
   }),
 }));
 
-import { ACTION_LABEL, actionLabel, discardPending, enqueue, parseAction, QUEUE_VERSION, send, stabilize, withStableIds } from './queue';
+import { ACTION_LABEL, actionLabel, discardPending, enqueue, parseAction, pendingActions, QUEUE_VERSION, send, stabilize, withStableIds } from './queue';
+import { UNREADABLE_REASON } from './rejection';
 
 const visitInput = { creditId: 'cr1', lat: -17.7, lng: -63.1, outcome: 'PAID' } as never;
 
@@ -802,5 +810,37 @@ describe('send · plantilla elegida de una gestión agendada (F4/13 · E5)', () 
     mockCalls.length = 0;
     await send({ kind: 'agenda.complete', id: 'a9', outcome: 'CONTACTED', templateCode: 'LAST_NOTICE' } as never);
     expect(mockCalls.some((x) => x.includes('completeItem:a9') && x.includes('LAST_NOTICE'))).toBe(true);
+  });
+});
+
+describe('pendingActions · lo marcado rechazado solo porque no se podía leer', () => {
+  const marca = `No soportado: ${UNREADABLE_REASON}`;
+  const row = (payload: string, lastError: string) => ({ id: 7, kind: 'payment', payload, attempts: 99, lastError, createdAt: 1 });
+  beforeEach(() => {
+    mockDb.cleared.length = 0;
+    mockDb.clearThrows = false;
+  });
+  afterEach(() => {
+    mockDb.rows = [];
+  });
+
+  it('ya legible: vuelve a «En espera» y se guarda, así los reintentos siguen y no se ofrece descartarlo', async () => {
+    mockDb.rows = [row('{"kind":"payment","v":1}', marca)];
+    const [item] = await pendingActions('u1');
+    expect(item).toMatchObject({ attempts: 0, lastError: null });
+    expect(mockDb.cleared).toEqual([{ id: 7, error: marca }]);
+  });
+
+  it('si sigue ilegible, o lo rechazó el servidor, queda como estaba', async () => {
+    mockDb.rows = [row('no es json', marca), row('{"kind":"payment","v":1}', 'El crédito ya está pagado')];
+    const items = await pendingActions('u1');
+    expect(items.map((i) => i.attempts)).toEqual([99, 99]);
+    expect(mockDb.cleared).toEqual([]);
+  });
+
+  it('si no se puede escribir (modo seguro), la lista igual se devuelve', async () => {
+    mockDb.rows = [row('{"kind":"payment","v":1}', marca)];
+    mockDb.clearThrows = true;
+    await expect(pendingActions('u1')).resolves.toHaveLength(1);
   });
 });

@@ -9,7 +9,7 @@ Una fila por punto donde el móvil depende de otra capa. Certeza: V/I/D (`DISCOV
 | H16-003 | `otherCredits` en la ficha | `other-credits.ts` | V; sin probar en teléfono | P5 |
 | H16-004 | 404 de una acción en cola (cliente ya no visible) | `sync/rejection.ts:318-336` | V (explicado) | P2 |
 | H16-005 | `workspace` (`/auth/me.account.workspace`) | solo `theme.ts` | V — no se lee | P9 |
-| H16-006 | `SCHEMA_VERSION` borra la cola al cambiar | `db.ts:199-206` | **V** | P0-A |
+| H16-006 | `SCHEMA_VERSION` borra la cola al cambiar | `db.ts:199-206` | **V** — resuelto en P0-A (sin borrado por versión; `db-rules.test.ts`). Rama sin mergear | P0-A |
 | H16-007 | 401 / `AUTHZ_STALE` en la cola | `queue.ts:701`, `api-client.ts:71-78` | V — 401 conserva la cola; **D**: qué pasa tras `clearSession` | P2 |
 | H16-008 | Permisos como strings | `tabs.ts:32-38`, `session.ts:56` | **V** | P2 |
 | H16-009 | Eliminar cuenta y re-aceptar términos | `GET /legal/me`, `POST /legal/acceptances`, `POST /privacy/requests` | V — el móvil no los usa | P1 |
@@ -28,8 +28,8 @@ Una fila por punto donde el móvil depende de otra capa. Certeza: V/I/D (`DISCOV
 | H16-022 | `/analytics/*` con `report:read` (COLLECTOR); sin consumo móvil | API | V / I (acotación) | P9 |
 | H16-023 | `fileId` y enlaces firmados sin uso | `/files/:id/link` | V | P5 |
 | H16-024 | Pines SSL vencen 2027-09-30 | `app.json` | V | P11 |
-| H16-025 | `allowBackup="true"` + llave en SecureStore que no viaja | manifiesto generado (prebuild) | V | P0-A |
-| H16-026 | Datos operativos fuera de SQLite (fotos, borradores de ruta, llave) | `queue-photos.ts`, `route-draft.ts`, `at-rest.ts` | V | P0-A |
+| H16-025 | `allowBackup="true"` + llave en SecureStore que no viaja | manifiesto generado (prebuild) | V — P0-A: las reglas excluyen todo el dato local; respaldo real **sin probar** | P0-A |
+| H16-026 | Datos operativos fuera de SQLite (fotos, borradores de ruta, llave) | `queue-photos.ts`, `route-draft.ts`, `at-rest.ts` | V — P0-A: verificador de fotos, borradores y llave (solo reporta). Rama sin mergear | P0-A |
 | H16-027 | `VisitOutcome.NOT_FOUND` existe en API; el móvil no lo ofrece | `visit-outcome.enum.ts`, `visit-result.ts:15-25` | V | P3 |
 | H16-028 | `expo-file-system` → `/legacy` en SDK 54 vs `queue-photos.ts` | changelog 54 | V | P0-B |
 | H16-029 | Retención de `Idempotency-Key` en el servidor | API | **D** | P2, D-21 |
@@ -39,5 +39,6 @@ Una fila por punto donde el móvil depende de otra capa. Certeza: V/I/D (`DISCOV
 | H16-033 | `GET/DELETE /auth/sessions` sin consumo móvil | `auth.controller.ts:251-267` | V | P1-C |
 | H16-034 | Sin tombstones/revocaciones/`since` para sincronizar eliminaciones | API | V | P1-D, D-S5 |
 | H16-035 | Archivos en disco local de la API (sin S3/R2, sin cifrar, sin respaldo) | `uploads.service.ts` | V | P1-D, D-S8 |
-| H16-036 | **`allowBackup="true"` sin `dataExtractionRules`/`fullBackupContent`** | manifiesto generado con `expo prebuild` (2026-11-18) | V | P0-A |
+| H16-036 | **`allowBackup="true"` sin `dataExtractionRules`/`fullBackupContent`** | manifiesto generado con `expo prebuild` (2026-11-18) | V — resuelto en P0-A (reglas en `prebuild` y lint); manifiesto del AAB **sin verificar** (P0-C) | P0-A |
+| H16-038 | Versión única de React para web y móvil (`pnpm.overrides`, `node-linker=hoisted`); subir SDK 53 obliga a Next 15 | `package.json` raíz, `.npmrc` | V (2026-12-03) | P0-B |
 | H16-037 | `SCOPE_RLS_MODE`/`PII_MOBILE_MASK` en prod | `env.validation.ts` | D | P1-D, P3 |

@@ -748,13 +748,24 @@ export async function pendingActions(userId: string): Promise<
   { id: number; action: PendingAction; attempts: number; lastError: string | null; createdAt: number }[]
 > {
   const rows = await db.pending(userId);
-  return rows.map((r) => ({
-    id: r.id,
-    action: parseAction(r),
-    attempts: r.attempts,
-    lastError: r.lastError,
-    createdAt: r.createdAt,
-  }));
+  return Promise.all(
+    rows.map(async (r) => {
+      const action = parseAction(r);
+      let { attempts, lastError } = r;
+      // Marcado rechazado solo porque entonces no se podía leer (nunca llegó al servidor) y ahora sí: vuelve a
+      // «En espera». Se guarda, para que un fallo pasajero posterior no lo deje otra vez sin reintento.
+      if (action.kind !== 'unsupported' && lastError?.includes(UNREADABLE_REASON)) {
+        try {
+          await db.clearFailure(r.id, lastError);
+        } catch {
+          /* modo seguro: no se escribe, pero la fila igual se muestra y se puede enviar */
+        }
+        attempts = 0;
+        lastError = null;
+      }
+      return { id: r.id, action, attempts, lastError, createdAt: r.createdAt };
+    }),
+  );
 }
 
 /** Deserializa una fila. Separado y exportado para probarlo sin base. */

@@ -82,3 +82,6 @@ R-1 (orden P5–P7) · R-2 (rastro de WhatsApp) · R-3 (bloqueo por términos) �
 
 ## C. Lo que **yo** resuelvo (no te lo pregunto; te lo informo)
 Nombres de archivos, estructura de pruebas, orden interno de commits, valores de calibración (presupuesto de envío, backoff) — se proponen, se miden en teléfono y los validas con el resultado.
+
+## D-22 · React 19 y la web (P0-B)
+**APROBADA 2026-12-03 (usuaria): «Subir la web»** — Next 15 + React 19. Alternativas descartadas: aislar las dependencias del móvil; parar en SDK 52.

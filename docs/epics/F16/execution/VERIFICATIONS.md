@@ -43,3 +43,24 @@
 - **Corrección 2 (sin commit):** `drain` envía solo lo marcado rechazado por «no se podía leer» cuando ya se lee (`sync.service.ts`, `rejection.ts`); 2 pruebas nuevas (una falló antes del cambio). 95 suites / 1102 pruebas, `tsc` móvil limpio. APK `…fix2`: **recuperación automática NO VERIFICADA en teléfono**.
 - **Recuperación automática en teléfono · 2026-12-02 — PASS (según la usuaria):** `dev-previo` offline con pendiente «No soportado» → `adb install -r` de `fix2` sin red → con red, sin tocar «Reintentar», el pendiente desapareció y figura una sola vez («sí»). Queda cubierto V-A7 en lo que respecta a conservar y entregar la cola; no se midieron tiempos de migración/respaldo (la base ya estaba migrada). **V-A8 sigue NO VERIFICADO.**
 - **Lint de release · 2026-12-02 — RESUELTO:** la documentación de Android Developers (autobackup) admite `device_*` en `data-extraction-rules`; el `FullBackupContent` del lint no. Se silencia solo esa comprobación en ese XML (`tools:ignore`), sin quitar exclusiones. `assembleRelease` con lint activado: exit 0; `jest plugins` 27/27. El manifiesto fusionado del AAB y el respaldo real siguen **NO VERIFICADOS**.
+- **Lectura sin conexión con `fix2` · 2026-12-03 (según la usuaria, SM-A256E):** el dashboard carga; agenda → elegir cliente de demo funciona con y sin red tras la descarga de las 10:22. El fallo previo («Sin conexión — no se pudo cargar el cliente») con otro intento: **no reproducido**, causa sin determinar. Observado en el código: la descarga baja todo cada vez y corta en 150 clientes (`sync/hydrate.ts`, `MAX_FICHAS`).
+- **V-A8 · 2026-12-03 · PASS con límite (SM-A256E):** app desinstalada → `dev-previo` (hash verificado) → login → pago de Bs 11 sin red, «No soportado» (visto por el agente) → `install -r` de `fix1` sin red, 8 aperturas con `am force-stop` entre 0,3 y 2,8 s → `install -r` de `fix2` y arranque. logcat sin `FATAL EXCEPTION` ni errores de `ReactNativeJS`; la fila quedó «En espera» (visto por el agente). Con red, según la usuaria: «aparece una sola vez» en la web. **Límite:** no se pudo comprobar que algún cierre cayera dentro de la migración. No se midieron tiempos.
+- **Descarga sin conexión incompleta · 2026-12-03 (observado, sin causa confirmada):** «Mesa Verde» no se podía elegir en agenda sin red; en el teléfono había 28 créditos en cartera y 21 fichas de mora. En el código, `sync/hydrate.ts` salta sin avisar un cliente que responde con error y marca el paso como correcto. No es de P0-A; **abierto**.
+- **Revisión de código de las correcciones (`8c7eb85~1..35fc041`) · 2026-12-03:** dos fallos confirmados: una fila recuperada con un fallo pasajero no volvía a reintentarse, y seguía mostrando «Rechazado»/«Descartar» hasta enviarse. Corregido al leer la fila (`pendingActions` + `db.clearFailure`); 95 suites / 1104, `tsc` móvil. **Sin probar en teléfono.** Riesgo de duplicado si el pago se recargó a mano: aceptado por la usuaria (solo hay pruebas suyas).
+- **Cierre de P0-A · 2026-12-03:** `fix3` instalado encima en el SM-A256E (hash igual al archivo, logcat sin errores; la usuaria: «abre bien»). Sobre `f5ef47d`: `npx jest` 95 suites / 1104; `db-migrations|db-open-order|db-safe-mode|db-verify|db-rules|plugins|at-rest` 8 / 75; `tsc --noEmit` móvil y web sin salida. Las filas «NO VERIFICADO» de arriba para V-A7 y V-A8 quedan superadas por las entradas del 2026-12-02/03. **P0-A cerrada** (`plans/P0-A` §19).
+
+## 2026-12-03 · P0-B salto 52 (T1, T2) · `f16/p0b-sdk52` con P0-A mergeada
+
+| Qué | Resultado | Estado |
+|---|---|---|
+| `tsc --noEmit` móvil y web | exit 0 | PASS |
+| `jest` móvil | `Test Suites: 95 passed, 95 total` · `Tests: 1104 passed, 1104 total` | PASS |
+| `vitest run` web | `Test Files 161 passed (161)` · `Tests 1663 passed (1663)` | PASS |
+| `pnpm build` web | termina y lista las rutas | PASS |
+| `expo-doctor` | `17/18 checks passed`; falla Metro (`watchFolders`, `disableHierarchicalLookup`) | **FAIL** (abierto) |
+| `prebuild --clean` + `assembleRelease` arm64 | `BUILD SUCCESSFUL in 35m 32s` | PASS |
+| `aapt` | `minSdk 24`, `targetSdk 34`, `compileSdk 35` (36 llega en el salto 54) | informativo |
+| Permisos y reglas de respaldo/pinning vs APK `fix3` | idénticos | PASS |
+| Teléfono (T3) · push remoto (sin `google-services.json`) | sin probar | pendiente |
+
+**T3 (2026-12-03, usuaria, Samsung SM-A256E):** instalado encima de `fix3` (`adb install -r`, datos conservados) y reporta «ya probé, todo funciona». Sin detalle por paso. Push remoto y rechazo de certificado ajeno **no probados**.
