@@ -14,6 +14,13 @@ describe('with-backup-rules', () => {
     expect(xml).not.toContain('<include');
   });
 
+  // El lint de release no conoce los dominios `device_*` que Android sí documenta: sin esto la compilación de release falla.
+  it('data_extraction_rules silencia solo esa comprobación de lint, sin quitar exclusiones', () => {
+    expect(buildDataExtractionRules()).toContain(
+      '<data-extraction-rules xmlns:tools="http://schemas.android.com/tools" tools:ignore="FullBackupContent">',
+    );
+  });
+
   it('full_backup_content (Android ≤ 11) excluye todos los dominios', () => {
     const xml = buildFullBackupContent();
     for (const d of DOMAINS) expect(xml).toContain(`<exclude domain="${d}" path="." />`);

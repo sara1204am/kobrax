@@ -12,6 +12,8 @@
  *    (`file`, `database`, `sharedpref`, `root`, `external`): incluye `SQLite/kobrax.db` (+ `-wal`/`-shm`), el respaldo de
  *    migración (`SQLite/kobrax-premigration.db`), `queue-photos/`, `image-cache/` y SecureStore;
  *  · los referencia desde `<application android:dataExtractionRules=… android:fullBackupContent=…>`.
+ * El lint de release (`FullBackupContent`) rechaza los dominios `device_*`, que la documentación de Android sí admite en
+ * `data-extraction-rules`: se silencia **solo** esa comprobación y **solo** en ese archivo.
  * **No** cambia `allowBackup`: `allowBackup="false"` por sí solo puede no impedir la transferencia entre dispositivos en
  * algunos fabricantes (Android Developers), y con él en `true` las reglas explícitas son las que mandan.
  *
@@ -34,7 +36,7 @@ const excludes = (indent, domains = DOMAINS) => domains.map((d) => `${indent}<ex
 function buildDataExtractionRules() {
   return `<?xml version="1.0" encoding="utf-8"?>
 ${MARKER}
-<data-extraction-rules>
+<data-extraction-rules xmlns:tools="http://schemas.android.com/tools" tools:ignore="FullBackupContent">
   <cloud-backup>
 ${excludes('    ', [...DOMAINS, ...DEVICE_DOMAINS])}
   </cloud-backup>
