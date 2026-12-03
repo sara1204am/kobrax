@@ -206,3 +206,12 @@ Todo en `f16/p0a-datos-locales`, commits atómicos, cada uno con su prueba verde
 | 8 | `hasFreeSpace` ignoraba el `-wal` | **Corregido**: suma `kobrax.db` + `kobrax.db-wal` |
 | 9 | Reglas de respaldo: iOS y dominios `device_*` | `device_*` **añadidos** a `data_extraction_rules` (formato antiguo no los define; **D**: se confirma al compilar el AAB en P0-C). **iOS no está en alcance**: Kobrax Mobile se publica solo en Android; si algún día se publica en iOS, el respaldo de iCloud necesita su propio control (registrado como riesgo) |
 | 10 | Huérfanas calculadas con filas ilegibles | **Corregido**: con filas ilegibles `orphans = null` («no se puede saber»), para que ninguna limpieza futura borre evidencia pendiente |
+
+## 18. Desviación 2026-12-02: corrección de un fallo previo hallado al probar en teléfono
+**Autorizada por la usuaria el 2026-12-02** («arreglaolo», «hazlo»). No estaba en el alcance del plan; se hace en esta rama porque sin ella V-A7 no se podía ejecutar.
+
+- **Fallo (previo a P0-A, desde `8864766`):** `at-rest.ts` descifraba con `TextDecoder`, que Hermes no trae. Lo guardado sin conexión no se podía leer ni enviar.
+- **Corrección 1:** decodificación UTF-8 propia (`at-rest.ts`), con prueba que quita `TextDecoder`.
+- **Corrección 2:** `drain` envía solo lo que quedó «Rechazado» por ilegible cuando ya se lee (`sync.service.ts`, `rejection.ts`).
+- **Evidencia:** `execution/VERIFICATIONS.md` (95 suites / 1102 pruebas, `tsc` móvil; pruebas en teléfono del 2026-12-02).
+- **Pendiente:** V-A8; llevar la corrección a `dev` y producción (rama de hotfix aparte); code review de este cambio.
