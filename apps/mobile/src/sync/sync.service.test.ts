@@ -62,7 +62,7 @@ const item = (id: number, kind = 'payment', attempts = 0) => ({
   id,
   action: { kind },
   attempts,
-  lastError: null,
+  lastError: null as string | null,
   createdAt: id,
 });
 

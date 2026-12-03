@@ -27,6 +27,7 @@ import * as db from '../db';
 import { nuevoId } from '../ids';
 import { deleteQueuePhoto, persistPhoto, photoExists, type PendingPhoto } from '../queue-photos';
 import { uploadImage, type UploadResult } from '../uploads.service';
+import { UNREADABLE_REASON } from './rejection';
 import { addVisitEvidence, createVisit, type CreateVisitInput } from '../field.service';
 import { createPayment, type NewPayment } from '../payments.service';
 import {
@@ -739,13 +740,24 @@ export async function pendingActions(userId: string): Promise<
   { id: number; action: PendingAction; attempts: number; lastError: string | null; createdAt: number }[]
 > {
   const rows = await db.pending(userId);
-  return rows.map((r) => ({
-    id: r.id,
-    action: parseAction(r),
-    attempts: r.attempts,
-    lastError: r.lastError,
-    createdAt: r.createdAt,
-  }));
+  return Promise.all(
+    rows.map(async (r) => {
+      const action = parseAction(r);
+      let { attempts, lastError } = r;
+      // Marcado rechazado solo porque entonces no se podía leer (nunca llegó al servidor) y ahora sí: vuelve a
+      // «En espera». Se guarda, para que un fallo pasajero posterior no lo deje otra vez sin reintento.
+      if (action.kind !== 'unsupported' && lastError?.includes(UNREADABLE_REASON)) {
+        try {
+          await db.clearFailure(r.id, lastError);
+        } catch {
+          /* modo seguro: no se escribe, pero la fila igual se muestra y se puede enviar */
+        }
+        attempts = 0;
+        lastError = null;
+      }
+      return { id: r.id, action, attempts, lastError, createdAt: r.createdAt };
+    }),
+  );
 }
 
 /** Deserializa una fila. Separado y exportado para probarlo sin base. */
@@ -754,10 +766,10 @@ export function parseAction(r: { kind: string; payload: string }): PendingAction
   try {
     raw = JSON.parse(r.payload);
   } catch {
-    return unsupported(r.kind, 'el dato guardado está dañado y no se puede leer.');
+    return unsupported(r.kind, UNREADABLE_REASON);
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return unsupported(r.kind, 'el dato guardado está dañado y no se puede leer.');
+    return unsupported(r.kind, UNREADABLE_REASON);
   }
   const obj = raw as Record<string, unknown>;
   const kind = typeof obj.kind === 'string' ? obj.kind : r.kind;
