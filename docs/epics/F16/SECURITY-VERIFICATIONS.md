@@ -22,7 +22,7 @@
 | V-SEC-14 | Datos eliminados no se rehidratan | DR §9 | API + móvil | sin tombstones (V) | Marcar eliminación en servidor; reconectar un teléfono antiguo | No reaparece la ficha | — | **BLOQUEADA** (falta D-S5) | A |
 | V-SEC-15 | Evidencia pendiente | DR §6 | foto + visita | `photo.lost` | Cortar red tras captura; matar app; reabrir; subir | La foto sube asociada; copia local borrada tras confirmar; fallo explícito si no | — | NO EJECUTADA | A+U |
 | V-SEC-16 | Operación antigua no se pierde en silencio | DR §5 | alertas | no existen | Dejar una acción 25 h / 80 h | Alertas por umbral; nunca borrado | — | NO EJECUTADA | A+U |
-| V-SEC-17 | Actualización conserva todo | P0-A | migraciones | `V-A1…V-A10` | ver P0-A | ver P0-A | — | NO EJECUTADA | A+U |
+| V-SEC-17 | Actualización conserva todo | P0-A | migraciones | `V-A1…V-A10` | ver P0-A | ver P0-A | 2026-12-03: V-A en pruebas y en teléfono; V-A10 real a medias (`execution/VERIFICATIONS.md`) | PARCIAL | A+U |
 | V-SEC-18 | Gestión de almacenamiento no toca T2 | DR §10 | pantalla futura | no existe | «Liberar» con pendientes | Solo T1/T3 | — | BLOQUEADA (no construida) | A+U |
 ## B. Plataforma, notificaciones, red
 | ID | Requisito | Origen | Componente | Evidencia (hoy) | Escenario | Esperado | Obtenido | Estado | Resp. |
