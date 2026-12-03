@@ -524,6 +524,13 @@ export async function dequeue(id: number): Promise<void> {
   await db.runAsync('DELETE FROM queue WHERE id = ?', [id]);
 }
 
+/** Quita la marca de fallo, solo si sigue siendo la que se leyó (un envío en paralelo pudo anotar otra). */
+export async function clearFailure(id: number, error: string): Promise<void> {
+  const db = await open();
+  guardQueueWrite();
+  await db.runAsync('UPDATE queue SET attempts = 0, last_error = NULL WHERE id = ? AND last_error = ?', [id, error]);
+}
+
 /** Falló: se cuenta el intento y se guarda el motivo. **El ítem NO se borra jamás por fallar.** */
 export async function markFailed(id: number, error: string): Promise<void> {
   const db = await open();
