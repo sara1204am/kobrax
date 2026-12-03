@@ -20,7 +20,7 @@ import { getUserId } from '../session';
 import { useNetStore } from '../store/net';
 import { enqueue, pendingActions, send, stabilize, type QueuedAction, type SendResult } from './queue';
 import { writeProvisionalClient, writeProvisionalCredit } from './optimistic';
-import { explainRejection, UNREADABLE_REASON } from './rejection';
+import { explainRejection } from './rejection';
 
 /** Después de esto, el ítem queda esperando un reintento manual. */
 const MAX_ATTEMPTS = 3;
@@ -48,9 +48,7 @@ export async function drain(userId: string, opts: { force?: boolean } = {}): Pro
   corriendo = true;
   try {
     for (const item of await pendingActions(userId)) {
-      // Marcado rechazado solo porque entonces no se podía leer (nunca llegó al servidor) y ahora sí: se envía solo.
-      const yaSeLee = item.action.kind !== 'unsupported' && item.lastError?.includes(UNREADABLE_REASON);
-      if (!opts.force && item.attempts >= MAX_ATTEMPTS && !yaSeLee) continue;
+      if (!opts.force && item.attempts >= MAX_ATTEMPTS) continue;
 
       // Un ítem que explota (archivo ilegible, bug de una acción) NO puede tumbar el drenaje ni dejar sin subir a
       // los que siguen: se cuenta como fallo pasajero y queda a la vista con su motivo.
