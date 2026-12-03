@@ -12,10 +12,12 @@ import { proxyMutation } from '@/lib/proxy';
  * `PATCH` mueve (`sequenceOrder`) y también cambia el estado; el servidor **reordena la lista
  * entera** al mover, porque escribir el número a secas chocaría con `unique(routeId, sequenceOrder)`.
  */
-export async function PATCH(req: Request, { params }: { params: { id: string; sid: string } }): Promise<NextResponse> {
+export async function PATCH(req: Request, props: { params: Promise<{ id: string; sid: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   return proxyMutation(req, `/routes/${params.id}/stops/${params.sid}`, 'PATCH');
 }
 
-export async function DELETE(req: Request, { params }: { params: { id: string; sid: string } }): Promise<NextResponse> {
+export async function DELETE(req: Request, props: { params: Promise<{ id: string; sid: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   return proxyMutation(req, `/routes/${params.id}/stops/${params.sid}`, 'DELETE');
 }

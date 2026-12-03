@@ -28,7 +28,7 @@ export async function POST(req: Request): Promise<NextResponse> {
   try {
     res = await fetch(`${API_BASE}/uploads`, {
       method: 'POST',
-      headers: bearerHeaders(),
+      headers: await bearerHeaders(),
       body: await req.formData(),
       cache: 'no-store',
     });

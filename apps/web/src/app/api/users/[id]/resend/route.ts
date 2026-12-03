@@ -8,7 +8,8 @@ import { apiError } from '@/lib/auth-flow';
  * un solo código vigente por persona. Quien reenvía tiene que saberlo, o manda dos y el
  * primero ya no sirve.
  */
-export async function POST(req: Request, { params }: { params: { id: string } }): Promise<NextResponse> {
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

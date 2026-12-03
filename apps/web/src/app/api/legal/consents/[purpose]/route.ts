@@ -6,7 +6,8 @@ import { apiError } from '@/lib/auth-flow';
 const PURPOSE = /^[A-Z_]{3,40}$/;
 
 /** Otorga o retira un consentimiento opcional → `PUT /legal/consents/:purpose`. Retirar es tan fácil como otorgar. */
-export async function PUT(req: Request, { params }: { params: { purpose: string } }): Promise<NextResponse> {
+export async function PUT(req: Request, props: { params: Promise<{ purpose: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

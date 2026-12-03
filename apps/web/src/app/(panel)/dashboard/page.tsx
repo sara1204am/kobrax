@@ -42,11 +42,12 @@ import { WidgetRenderer, type DashboardData } from '@/components/dashboard/widge
 /** `YYYY-MM-DD` → `dd/mm`, sin pasar por la zona horaria del servidor. */
 const day = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | undefined>;
-}) {
+export default async function DashboardPage(
+  props: {
+    searchParams: Promise<Record<string, string | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const t = await getTranslations('panel.dashboard');
   /*
    * 🔴 «Hoy» es el de la EMPRESA, no el del servidor: en Bolivia, desde las 20:00 el servidor (UTC) ya está en mañana, y el
@@ -93,7 +94,7 @@ export default async function DashboardPage({
    */
   const dashboards = boards.body.data ?? [];
   // La pestaña: la de la URL, la última que miró (cookie), la predeterminada o la primera.
-  const remembered = cookies().get(DASHBOARD_VIEW_COOKIE)?.value;
+  const remembered = (await cookies()).get(DASHBOARD_VIEW_COOKIE)?.value;
   const current =
     dashboards.find((d) => d.id === searchParams.view) ??
     dashboards.find((d) => d.id === remembered) ??

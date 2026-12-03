@@ -22,7 +22,7 @@ export async function GET(req: Request): Promise<Response> {
 
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}/mora/export.${format}?${query}`, { headers: bearerHeaders(), cache: 'no-store' });
+    res = await fetch(`${API_BASE}/mora/export.${format}?${query}`, { headers: await bearerHeaders(), cache: 'no-store' });
   } catch {
     return NextResponse.json({ error: { code: 'API_UNREACHABLE', message: 'No se pudo conectar con el servidor.' } }, { status: 502 });
   }

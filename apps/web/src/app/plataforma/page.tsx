@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'Kobrax · Plataforma', robots: { ind
  * la API (`platform:*`): esta pantalla solo no pinta lo que la API no entregó.
  */
 export default async function PlatformPage() {
-  if (!platformToken()) redirect('/plataforma/login');
+  if (!(await platformToken())) redirect('/plataforma/login');
   const [reports, accounts] = await Promise.all([
     platformCall<PlatformReport[]>('/platform/privacy-requests', { method: 'GET' }),
     platformCall<PlatformAccount[]>('/platform/accounts?q=', { method: 'GET' }),

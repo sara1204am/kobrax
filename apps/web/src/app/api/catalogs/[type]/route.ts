@@ -9,7 +9,8 @@ import { apiError } from '@/lib/auth-flow';
  * pueda ofrecer los medios de pago que esta empresa configuró, sin que el navegador tenga que
  * hablarle a la API directamente — que es lo que el BFF existe para evitar.
  */
-export async function GET(_req: Request, { params }: { params: { type: string } }): Promise<NextResponse> {
+export async function GET(_req: Request, props: { params: Promise<{ type: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   const { status, body } = await apiCall<{ code: string; label: string }[]>(
     `/catalogs/${encodeURIComponent(params.type)}`,
     { method: 'GET', auth: true },
@@ -20,7 +21,8 @@ export async function GET(_req: Request, { params }: { params: { type: string } 
 }
 
 /** Alta de un ítem (`catalog:write` lo valida la API). Lo usa el editor de plantillas de Cuenta. */
-export async function POST(req: Request, { params }: { params: { type: string } }): Promise<NextResponse> {
+export async function POST(req: Request, props: { params: Promise<{ type: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

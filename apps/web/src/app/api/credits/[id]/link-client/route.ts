@@ -4,14 +4,15 @@ import { apiCall, sameOrigin } from '@/lib/bff';
 import { apiError } from '@/lib/auth-flow';
 
 interface Ctx {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 /**
  * «Vincular a otro cliente» (D2): el mismo crédito —con sus casos, agenda y cobros— pasa al cliente
  * elegido, y la decisión queda guardada para las próximas importaciones. La valida el servidor.
  */
-export async function POST(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function POST(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

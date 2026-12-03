@@ -35,7 +35,8 @@ import { requirePermission } from '@/lib/authz';
  * `ROUTE_ASSIGN` se ven las de todo el equipo, sin ella sólo las propias. La señal la pone la
  * pantalla, porque el contrato no la trae.
  */
-export default async function RutasPage({ searchParams }: { searchParams: RouteParams }) {
+export default async function RutasPage(props: { searchParams: Promise<RouteParams> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.ROUTE_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.routes');

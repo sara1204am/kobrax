@@ -9,7 +9,8 @@ import { apiError } from '@/lib/auth-flow';
  * Sin `sameOrigin()`: es una lectura, y el chequeo existe contra CSRF — que no aplica a algo que
  * no muta nada. Ponerlo además rompería abrir el link de la invitación desde el correo.
  */
-export async function GET(_req: Request, { params }: { params: { code: string } }): Promise<NextResponse> {
+export async function GET(_req: Request, props: { params: Promise<{ code: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   const { status, body } = await apiCall<{
     email: string;
     firstName: string | null;

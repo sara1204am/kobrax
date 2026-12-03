@@ -20,11 +20,12 @@ import { defaultCreditOffice } from '@/lib/offices';
  *
  * Abre por mora descendente: lo peor primero, como la lista del teléfono.
  */
-export default async function CarteraPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | undefined>;
-}) {
+export default async function CarteraPage(
+  props: {
+    searchParams: Promise<Record<string, string | undefined>>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.CLIENT_READ);
   if (blocked) return blocked;
   const t = await getTranslations('portfolio');

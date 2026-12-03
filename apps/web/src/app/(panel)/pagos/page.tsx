@@ -33,7 +33,8 @@ import { Permission } from '@kobrax/shared';
  * ⚠️ El alcance de lo que se ve lo pone la API, no esta pantalla. Aquí sólo se decide qué filtros se ofrecen: el de
  * oficial se dibuja si quien mira tiene a quién consultar (`loadOfficers`), y un cobrador no lo tiene.
  */
-export default async function PagosPage({ searchParams }: { searchParams: PaymentParams }) {
+export default async function PagosPage(props: { searchParams: Promise<PaymentParams> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.PAYMENT_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.payments');

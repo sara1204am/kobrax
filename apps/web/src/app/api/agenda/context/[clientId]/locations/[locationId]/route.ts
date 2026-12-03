@@ -9,7 +9,11 @@ import { proxyMutation } from '@/lib/proxy';
  * la única salida era tipear una dirección nueva y dejar la importada sin punto. Se corrige la que existe en vez de crear una
  * segunda —el mapa dibuja la primaria— y va por la puerta de la agenda (`agenda:write`), la misma del alta de direcciones.
  */
-export function PATCH(req: Request, { params }: { params: { clientId: string; locationId: string } }): Promise<NextResponse> | NextResponse {
+export async function PATCH(
+  req: Request,
+  props: { params: Promise<{ clientId: string; locationId: string }> }
+): Promise<NextResponse> {
+  const params = await props.params;
   if (!isUuid(params.clientId) || !isUuid(params.locationId)) {
     return NextResponse.json({ error: { code: 'NOT_FOUND', message: 'Dirección no encontrada' } }, { status: 404 });
   }

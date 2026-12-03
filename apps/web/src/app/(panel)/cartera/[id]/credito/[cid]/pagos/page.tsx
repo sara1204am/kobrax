@@ -16,7 +16,8 @@ import { CreditPaymentHistory } from './credit-payment-history';
  * el historial completo del crédito. El alcance y los permisos los pone la API (`payment:read`, y el crédito tiene que estar en el
  * alcance de quien mira: si no, 404 como si no existiera).
  */
-export default async function CreditoPagosPage({ params }: { params: { id: string; cid: string } }) {
+export default async function CreditoPagosPage(props: { params: Promise<{ id: string; cid: string }> }) {
+  const params = await props.params;
   if (!isUuid(params.cid) || !isUuid(params.id)) notFound();
   const blocked = await requirePermission(Permission.PAYMENT_READ);
   if (blocked) return blocked;

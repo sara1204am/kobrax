@@ -14,7 +14,7 @@ export async function NoAccess({ text }: { text?: string }) {
   const t = await getTranslations('panel.noAccess');
   let changed = false;
   try {
-    changed = Boolean(cookies().get(RENEWED_COOKIE));
+    changed = Boolean((await cookies()).get(RENEWED_COOKIE));
   } catch {
     // fuera de un pedido (un test): sin aviso
   }

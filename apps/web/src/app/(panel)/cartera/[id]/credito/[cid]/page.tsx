@@ -21,7 +21,8 @@ import { CreditCard } from './credit-card';
  * `assignment:write` recibe la lista (403 = vacía = no se dibuja), y trae sólo a quien se le puede
  * asignar. El equipo sigue para mostrar el NOMBRE del responsable actual.
  */
-export default async function CreditoPage({ params }: { params: { id: string; cid: string } }) {
+export default async function CreditoPage(props: { params: Promise<{ id: string; cid: string }> }) {
+  const params = await props.params;
   const t = await getTranslations('portfolio');
   if (!isUuid(params.cid)) notFound();
 

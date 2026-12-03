@@ -3,7 +3,7 @@ import { apiCall, sameOrigin } from '@/lib/bff';
 import { apiError } from '@/lib/auth-flow';
 
 interface Ctx {
-  params: { id: string; aid: string };
+  params: Promise<{ id: string; aid: string }>;
 }
 
 /**
@@ -12,7 +12,8 @@ interface Ctx {
  * Lo único que se corrige es **qué es** el archivo: el archivo mismo no se toca —su hash es la
  * prueba de que no cambió—, así que reemplazarlo es subir otro y borrar éste.
  */
-export async function PATCH(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function PATCH(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }
@@ -29,7 +30,8 @@ export async function PATCH(req: Request, { params }: Ctx): Promise<NextResponse
 }
 
 /** Sacarle un adjunto al cliente. Responde 204, así que devuelve `{ok:true}` para que el cliente parsee. */
-export async function DELETE(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function DELETE(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

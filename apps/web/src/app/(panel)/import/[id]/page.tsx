@@ -48,13 +48,14 @@ const HINT_OF: Record<ImportRunItemAction, string> = {
  * la URL (`?action=ABSENT`), así el link del historial abre directo donde hace falta y «atrás»
  * vuelve a la anterior.
  */
-export default async function ImportRunPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: { action?: string; page?: string; pageSize?: string };
-}) {
+export default async function ImportRunPage(
+  props: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<{ action?: string; page?: string; pageSize?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const blocked = await requirePermission(Permission.CLIENT_IMPORT);
   if (blocked) return blocked;
   const t = await getTranslations('panel.import');

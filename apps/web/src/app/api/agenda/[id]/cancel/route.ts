@@ -8,6 +8,7 @@ import { proxyMutation } from '@/lib/proxy';
  * **Sigue visible en su día**, con el estado Cancelada: si desapareciera, cancelar sería
  * indistinguible de eliminar y el día dejaría de contar lo que pasó de verdad.
  */
-export function POST(req: Request, { params }: { params: { id: string } }): Promise<NextResponse> {
-  return proxyMutation<AgendaListItem>(req, `/agenda/${params.id}/cancel`);
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }): Promise<NextResponse> {
+ const params = await props.params;
+ return proxyMutation<AgendaListItem>(req, `/agenda/${params.id}/cancel`);
 }

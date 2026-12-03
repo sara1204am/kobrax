@@ -5,7 +5,7 @@ import { apiError } from '@/lib/auth-flow';
 import { opsRequests } from '@/lib/client-ops';
 
 interface Ctx {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 /**
@@ -19,7 +19,8 @@ interface Ctx {
  * ya se guardó. Por eso se corta en la primera y se devuelve **su** mensaje junto con cuántos
  * cambios alcanzaron a entrar: decir «no se pudo guardar» a secas sería mentira.
  */
-export async function PATCH(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function PATCH(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }
@@ -57,7 +58,8 @@ export async function PATCH(req: Request, { params }: Ctx): Promise<NextResponse
  * un deudor con plata en la calle no se archiva. La pantalla lo anticipa escondiendo el botón,
  * pero el freno de verdad es el del servidor.
  */
-export async function DELETE(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function DELETE(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

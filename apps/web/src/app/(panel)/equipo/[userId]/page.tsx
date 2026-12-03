@@ -38,13 +38,14 @@ type TabKey = 'info' | 'activity' | 'connections' | 'audit';
  * link se comparte, y «atrás» funciona. Cada pestaña tiene su propio permiso **en la API** —acá sólo se
  * esconde la que va a rechazar—: Conexiones pide `user:write` y Auditoría pide `audit:read`.
  */
-export default async function MemberPage({
-  params,
-  searchParams,
-}: {
-  params: { userId: string };
-  searchParams: { tab?: string; days?: string };
-}) {
+export default async function MemberPage(
+  props: {
+    params: Promise<{ userId: string }>;
+    searchParams: Promise<{ tab?: string; days?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const blocked = await requirePermission(Permission.USER_READ);
   if (blocked) return blocked;
   const t = await getTranslations('team');

@@ -4,7 +4,8 @@ import { apiCall } from '@/lib/bff';
 import { apiError } from '@/lib/auth-flow';
 
 /** F14 · F7: una página más del historial de un rol (`GET /roles/:key/history`). Sólo lee: va sin `sameOrigin`. */
-export async function GET(req: Request, { params }: { params: { key: string } }): Promise<NextResponse> {
+export async function GET(req: Request, props: { params: Promise<{ key: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   const url = new URL(req.url);
   const qs = new URLSearchParams();
   const cursor = url.searchParams.get('cursor');

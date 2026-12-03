@@ -1,5 +1,7 @@
 import { proxyMutation } from '@/lib/proxy';
 
 /** Saca una oficina de la papelera. */
-export const POST = (req: Request, { params }: { params: { id: string } }) =>
-  proxyMutation(req, `/branches/${encodeURIComponent(params.id)}/restore`);
+export const POST = async (req: Request, props: { params: Promise<{ id: string }> }) => {
+  const params = await props.params;
+  return proxyMutation(req, `/branches/${encodeURIComponent(params.id)}/restore`);
+};

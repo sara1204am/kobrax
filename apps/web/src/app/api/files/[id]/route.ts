@@ -7,10 +7,11 @@ import { API_BASE, bearerHeaders } from '@/lib/bff';
  *
  * Convive con `/api/uploads/<nombre>` (la ruta que guardan las columnas de URL y que usa el móvil): misma política, otra forma de pedirlo.
  */
-export async function GET(_req: Request, { params }: { params: { id: string } }): Promise<Response> {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }): Promise<Response> {
+  const params = await props.params;
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}/files/${encodeURIComponent(params.id)}`, { headers: bearerHeaders(), cache: 'no-store' });
+    res = await fetch(`${API_BASE}/files/${encodeURIComponent(params.id)}`, { headers: await bearerHeaders(), cache: 'no-store' });
   } catch {
     return NextResponse.json({ error: { code: 'API_UNREACHABLE' } }, { status: 502 });
   }

@@ -19,7 +19,11 @@ type Tab = (typeof TABS)[number];
  * Detalle de un rol (vista B del plan de F14 · F7): sus permisos, las personas que lo tienen y su historial. Leer pide `role:read`.
  * Las acciones (editar, restaurar plantilla) las dibuja `RoleActions` sólo con `role:write`.
  */
-export default async function RoleDetailPage({ params, searchParams }: { params: { key: string }; searchParams: { tab?: string } }) {
+export default async function RoleDetailPage(
+  props: { params: Promise<{ key: string }>; searchParams: Promise<{ tab?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const blocked = await requirePermission(Permission.ROLE_READ);
   if (blocked) return blocked;
   const t = await getTranslations('roles');

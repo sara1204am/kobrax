@@ -6,7 +6,8 @@ import { API_BASE } from '@/lib/bff';
  * directamente); este proxy lo reenvía tal cual a la API, que valida la firma (cuenta + archivo + vencimiento) y responde 404 si es mala o venció.
  * NO manda el token de la cookie: el enlace vale por sí mismo, y por eso la ruta está fuera del chequeo de sesión del `middleware`.
  */
-export async function GET(req: Request, { params }: { params: { id: string } }): Promise<Response> {
+export async function GET(req: Request, props: { params: Promise<{ id: string }> }): Promise<Response> {
+  const params = await props.params;
   const { searchParams } = new URL(req.url);
   const query = new URLSearchParams();
   for (const k of ['acc', 'exp', 'sig']) {

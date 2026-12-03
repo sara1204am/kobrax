@@ -10,6 +10,7 @@ import { proxyMutation } from '@/lib/proxy';
  * apuntando a ella. Refrescar con este id creyendo que es la misma deja la pantalla mostrando otra
  * cosa.
  */
-export function POST(req: Request, { params }: { params: { id: string } }): Promise<NextResponse> {
-  return proxyMutation<AgendaListItem>(req, `/agenda/${params.id}/reschedule`);
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }): Promise<NextResponse> {
+ const params = await props.params;
+ return proxyMutation<AgendaListItem>(req, `/agenda/${params.id}/reschedule`);
 }

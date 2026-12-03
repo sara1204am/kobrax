@@ -8,6 +8,7 @@ import { proxyMutation } from '@/lib/proxy';
  * falta (cancelar, completar con paradas sin gestionar, o cambiar la ruta de otra persona) y rechaza lo que quien
  * pide no puede. Acá solo se reenvía: repetir las reglas en el navegador es repartir la misma regla en dos lugares.
  */
-export async function PATCH(req: Request, { params }: { params: { id: string } }): Promise<NextResponse> {
-  return proxyMutation(req, `/routes/${params.id}`, 'PATCH');
+export async function PATCH(req: Request, props: { params: Promise<{ id: string }> }): Promise<NextResponse> {
+ const params = await props.params;
+ return proxyMutation(req, `/routes/${params.id}`, 'PATCH');
 }

@@ -58,14 +58,15 @@ function Datum({ label, children, dark = false }: { label: string; children: Rea
  * sólo acá, al abrir el detalle, y nunca para pintar una lista: hacerlo en el listado dejaría N
  * revelados auditados por pantalla.
  */
-export default async function GestionPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  /** `?accion=` — desde el menú «⋮» de la lista: abre directo el diálogo pedido. */
-  searchParams: { accion?: string };
-}) {
+export default async function GestionPage(
+  props: {
+    params: Promise<{ id: string }>;
+    /** `?accion=` — desde el menú «⋮» de la lista: abre directo el diálogo pedido. */
+    searchParams: Promise<{ accion?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const blocked = await requirePermission(Permission.AGENDA_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.agenda');

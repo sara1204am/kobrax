@@ -32,7 +32,8 @@ import { InviteButton } from './invite-button';
  * cuando no queda ninguno, qué hacer al respecto — que con el FREE en 1 usuario es el estado normal
  * de una cuenta nueva, no un error.
  */
-export default async function EquipoPage({ searchParams }: { searchParams: TeamParams }) {
+export default async function EquipoPage(props: { searchParams: Promise<TeamParams> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.USER_READ);
   if (blocked) return blocked;
   const t = await getTranslations('team');

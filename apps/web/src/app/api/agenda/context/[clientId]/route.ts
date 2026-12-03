@@ -11,7 +11,8 @@ import { apiError } from '@/lib/auth-flow';
  * de un cliente con un caso suyo. Se pide al elegir el deudor, no antes: pedirla al abrir el
  * formulario dejaría un rastro de revelado por cada vez que alguien abre el alta y se arrepiente.
  */
-export async function GET(_req: Request, { params }: { params: { clientId: string } }): Promise<NextResponse> {
+export async function GET(_req: Request, props: { params: Promise<{ clientId: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   const { status, body } = await apiCall(`/agenda/clients/${params.clientId}/context`, {
     method: 'GET',
     auth: true,

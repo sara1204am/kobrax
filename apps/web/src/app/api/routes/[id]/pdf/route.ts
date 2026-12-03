@@ -2,10 +2,11 @@ import { NextResponse } from 'next/server';
 import { API_BASE, bearerHeaders } from '@/lib/bff';
 
 /** La hoja de ruta en PDF. Mismo patrón que `api/uploads/[name]`: reenvía el archivo tal cual. */
-export async function GET(_req: Request, { params }: { params: { id: string } }): Promise<Response> {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }): Promise<Response> {
+  const params = await props.params;
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}/routes/${params.id}/pdf`, { headers: bearerHeaders(), cache: 'no-store' });
+    res = await fetch(`${API_BASE}/routes/${params.id}/pdf`, { headers: await bearerHeaders(), cache: 'no-store' });
   } catch {
     return NextResponse.json({ error: { code: 'API_UNREACHABLE' } }, { status: 502 });
   }

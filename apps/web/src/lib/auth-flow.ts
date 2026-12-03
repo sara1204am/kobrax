@@ -38,7 +38,7 @@ export function apiError(status: number, body: ApiEnvelope<unknown>): NextRespon
  * Devuelve `true` si había una sesión previa (para limpiar sus cookies cuando no se pisan).
  */
 export async function revokePreviousSession(): Promise<boolean> {
-  const refreshToken = cookies().get(COOKIE.refresh)?.value;
+  const refreshToken = (await cookies()).get(COOKIE.refresh)?.value;
   if (!refreshToken) return false;
   await apiCall('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }).catch(() => undefined);
   return true;

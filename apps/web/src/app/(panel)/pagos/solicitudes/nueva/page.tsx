@@ -16,11 +16,12 @@ import { Permission } from '@kobrax/shared';
  * `confirm` la rechaza —no sabe contra qué imputar el pago—, así que quedaría un QR que nunca se
  * puede conciliar. Se llega acá desde la ficha del crédito, y sin él la pantalla dice dónde ir.
  */
-export default async function NuevaSolicitudPage({
-  searchParams,
-}: {
-  searchParams: { creditId?: string };
-}) {
+export default async function NuevaSolicitudPage(
+  props: {
+    searchParams: Promise<{ creditId?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.PAYMENT_WRITE);
   if (blocked) return blocked;
   if (!PAYMENT_REQUESTS_ENABLED) notFound(); // apagado en la primera versión: ver `lib/features.ts`

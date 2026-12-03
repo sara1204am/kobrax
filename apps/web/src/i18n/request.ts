@@ -9,7 +9,7 @@ import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE } from './config';
  * locale arbitrario sería una lectura de archivo controlada por el usuario.
  */
 export default getRequestConfig(async () => {
-  const raw = cookies().get(LOCALE_COOKIE)?.value;
+  const raw = (await cookies()).get(LOCALE_COOKIE)?.value;
   const locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
 
   return {

@@ -22,7 +22,8 @@ import { requirePermission } from '@/lib/authz';
  * agencia, gerente y administrador todo. Un cobrador ve una lista corta y correcta sin ninguna señal de que está filtrada, así que
  * la señal la pone la pantalla.
  */
-export default async function MoraPage({ searchParams }: { searchParams: MoraParams }) {
+export default async function MoraPage(props: { searchParams: Promise<MoraParams> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.COLLECTION_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.mora');

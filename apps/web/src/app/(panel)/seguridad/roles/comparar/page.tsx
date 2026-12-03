@@ -7,7 +7,8 @@ import { RetryState } from '@/components/retry-state';
 import { CompareView } from './compare-view';
 
 /** Comparar dos roles (vista D del plan de F14 · F7). Los dos se eligen en la URL (`?a=&b=`); sin elegir, se pide que se elijan. Pide `role:read`. */
-export default async function CompareRolesPage({ searchParams }: { searchParams: { a?: string; b?: string } }) {
+export default async function CompareRolesPage(props: { searchParams: Promise<{ a?: string; b?: string }> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.ROLE_READ);
   if (blocked) return blocked;
   const t = await getTranslations('roles');

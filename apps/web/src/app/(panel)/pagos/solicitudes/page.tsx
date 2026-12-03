@@ -16,7 +16,8 @@ import { Permission } from '@kobrax/shared';
  * Quien confirma (`payment:approve`) casi nunca es quien pidió el cobro, así que necesita ver la
  * lista: antes `/pagos/solicitudes` redirigía al ledger porque la API sólo leía una por id.
  */
-export default async function SolicitudesPage({ searchParams }: { searchParams: RequestParams }) {
+export default async function SolicitudesPage(props: { searchParams: Promise<RequestParams> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.PAYMENT_READ);
   if (blocked) return blocked;
   if (!PAYMENT_REQUESTS_ENABLED) notFound(); // apagado en la primera versión: ver `lib/features.ts`

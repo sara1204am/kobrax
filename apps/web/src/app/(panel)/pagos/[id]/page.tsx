@@ -33,7 +33,8 @@ import { Permission } from '@kobrax/shared';
  * 🔴 **No hay nada que editar ni que anular**: `payments` no tiene `update` ni `delete`. Un pago mal
  * cargado se corrige con otro asiento, y la pantalla lo dice en vez de dejarlo suponer.
  */
-export default async function PagoPage({ params }: { params: { id: string } }) {
+export default async function PagoPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const blocked = await requirePermission(Permission.PAYMENT_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.payments');

@@ -10,6 +10,7 @@ import { proxyMutation } from '@/lib/proxy';
  *
  * Confirmar **crea el pago**, así que hereda la regla del ledger: no se deshace.
  */
-export function POST(req: Request, { params }: { params: { id: string } }): Promise<NextResponse> {
-  return proxyMutation<PaymentItem>(req, `/payment-requests/${params.id}/confirm`);
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }): Promise<NextResponse> {
+ const params = await props.params;
+ return proxyMutation<PaymentItem>(req, `/payment-requests/${params.id}/confirm`);
 }

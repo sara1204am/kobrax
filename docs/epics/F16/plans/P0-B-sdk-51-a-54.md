@@ -76,7 +76,7 @@ Afecta a los cuatro por igual (es plataforma, no hay ramificación por plan). **
 | Riesgo | Mitigación |
 |---|---|
 | La web cambia de comportamiento (caché de Next 15, APIs asíncronas) | codemod oficial + revisión; pruebas web, `next build` y recorrido en pantalla |
-| Vulnerabilidades conocidas en versiones de React 19 / Next 15 | fijar versiones corregidas; `pnpm audit --prod --audit-level=high` (ya bloquea en CI) |
+| Vulnerabilidades conocidas en versiones de React 19 / Next 15 | fijar versiones corregidas; comparar `pnpm audit --prod` contra `dev` (en CI es solo informativo, `continue-on-error`) |
 | Se pierde la cola o las fotos pendientes al actualizar | V-B7 y V-B8 en cada salto, con cola real |
 | MapLibre 10.2.1 no compila en RN 0.81 | se prueba en 54; si falla, **parar** y decidir (no subir a v11 sin orden) |
 | La PC se queda sin memoria al compilar (ya pasó en 53) | un build a la vez, sin servidores de desarrollo abiertos |

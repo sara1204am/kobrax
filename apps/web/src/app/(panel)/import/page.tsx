@@ -17,7 +17,8 @@ import { Permission } from '@kobrax/shared';
  *
  * Debajo, el historial: cada archivo importado con lo que cambió, y su detalle a un clic.
  */
-export default async function ImportPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function ImportPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.CLIENT_IMPORT);
   if (blocked) return blocked;
   const t = await getTranslations('panel.import');

@@ -3,7 +3,7 @@ import { apiCall, sameOrigin } from '@/lib/bff';
 import { apiError } from '@/lib/auth-flow';
 
 interface Ctx {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 /**
@@ -13,7 +13,8 @@ interface Ctx {
  * foto de perfil y el QR); acá sólo se registra su URL y su hash contra el cliente. Son dos pasos
  * porque son dos cosas: guardar un archivo y decir de quién es.
  */
-export async function POST(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function POST(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

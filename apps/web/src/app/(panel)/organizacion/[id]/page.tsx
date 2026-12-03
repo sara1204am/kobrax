@@ -43,7 +43,11 @@ function Th({ children }: { children: React.ReactNode }) {
  * La pestaña vive en la URL (`?tab=`) y la lee el servidor: el enlace se comparte y «atrás» funciona. La API recorta lo que
  * cada persona puede ver; acá sólo se dibuja.
  */
-export default async function OfficeDetailPage({ params, searchParams }: { params: { id: string }; searchParams: { tab?: string } & OfficeTeamParams }) {
+export default async function OfficeDetailPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string } & OfficeTeamParams> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const blocked = await requirePermission(Permission.OFFICE_READ);
   if (blocked) return blocked;
   const t = await getTranslations('account.offices');

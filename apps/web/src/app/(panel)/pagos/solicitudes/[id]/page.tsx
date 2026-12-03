@@ -16,7 +16,8 @@ import { Permission } from '@kobrax/shared';
  * deudor y la plata aparece horas o días después. Y porque quien confirma casi nunca es quien pidió
  * — `payment:approve` lo tiene el MANAGER, que no tiene `payment:write`.
  */
-export default async function SolicitudPage({ params }: { params: { id: string } }) {
+export default async function SolicitudPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const blocked = await requirePermission(Permission.PAYMENT_READ);
   if (blocked) return blocked;
   if (!PAYMENT_REQUESTS_ENABLED) notFound(); // apagado en la primera versión: ver `lib/features.ts`

@@ -17,13 +17,14 @@ const VERSION = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,30}$/;
  * vigente; con `?v=1.0.0`, esa versión exacta: **las versiones anteriores siguen disponibles** (se conservan todas). No requiere
  * sesión: tiene que poder leerse antes de crear la cuenta.
  */
-export default async function LegalDocumentPage({
-  params,
-  searchParams,
-}: {
-  params: { doc: string };
-  searchParams: { v?: string };
-}) {
+export default async function LegalDocumentPage(
+  props: {
+    params: Promise<{ doc: string }>;
+    searchParams: Promise<{ v?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!isLegalPage(params.doc)) notFound();
   const page = LEGAL_PAGES[params.doc];
   const wanted = searchParams.v;

@@ -85,3 +85,6 @@ Nombres de archivos, estructura de pruebas, orden interno de commits, valores de
 
 ## D-22 · React 19 y la web (P0-B)
 **APROBADA 2026-12-03 (usuaria): «Subir la web»** — Next 15 + React 19. Alternativas descartadas: aislar las dependencias del móvil; parar en SDK 52.
+
+## D-23 · Alinear colores de web y app (APROBADA 2026-12-03)
+Observación de la usuaria (2026-12-03): los formularios del móvil usan mucho morado y la web casi todo azul. Origen: `COLORS.purple` (`apps/mobile/src/theme.ts:11`) en chips, interruptores, enlaces y acordeones. **Decisión de la usuaria: «hazlo aparte, pero que quede registrado: hay que alinear web y app».** Cambio propio, fuera de P0-B (después de ella); no se limita al morado: se comparan los colores de ambas. Excepción aprobada a `RULES F16-A` (tokens). Aún sin plan.

@@ -4,11 +4,12 @@ import { apiCall, sameOrigin } from '@/lib/bff';
 import { apiError } from '@/lib/auth-flow';
 
 interface Ctx {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 /** Cambiar el rol o activar/desactivar a un miembro. */
-export async function PATCH(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function PATCH(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }
@@ -31,7 +32,8 @@ export async function PATCH(req: Request, { params }: Ctx): Promise<NextResponse
  * Responde 204 sin cuerpo, así que acá se devuelve un `{ ok: true }` — el cliente hace
  * `res.json()` y un 204 lo dejaría con un cuerpo vacío que no parsea.
  */
-export async function DELETE(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function DELETE(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

@@ -15,7 +15,8 @@ import { LoanForm } from './loan-form';
  * lo cobra no son la misma persona (F9 · W3 §5.3). Si el rol no puede ver `/users`, la lista viene
  * vacía y el préstamo queda sin asignar — el server lo acepta.
  */
-export default async function PrestamoPage({ params }: { params: { id: string } }) {
+export default async function PrestamoPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const t = await getTranslations('portfolio');
 
   const [client, assignees, account, offices, me, team] = await Promise.all([

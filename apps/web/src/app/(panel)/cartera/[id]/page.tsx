@@ -30,13 +30,14 @@ const TIMELINE_PREVIEW = 8;
  * rol sin `credit:read` tiene que poder abrir la ficha igual, con la sección diciendo que no
  * la puede ver. La única que decide si hay pantalla es la del cliente.
  */
-export default async function ClientePage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: { historial?: string };
-}) {
+export default async function ClientePage(
+  props: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<{ historial?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const blocked = await requirePermission(Permission.CLIENT_READ);
   if (blocked) return blocked;
   const t = await getTranslations('portfolio');

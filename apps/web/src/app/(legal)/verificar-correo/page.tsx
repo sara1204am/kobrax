@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: 'Kobrax', robots: { index: false, fol
 const TOKEN = /^[A-Za-z0-9_-]{20,100}$/;
 
 /** Confirmar el correo de la cuenta recién creada. No requiere sesión: se abre desde el correo. */
-export default async function VerifyEmailPage({ searchParams }: { searchParams: { token?: string } }) {
+export default async function VerifyEmailPage(props: { searchParams: Promise<{ token?: string }> }) {
+  const searchParams = await props.searchParams;
   const t = await getTranslations('emailVerify.page');
   const tl = await getTranslations('legal.document');
   const token = searchParams.token && TOKEN.test(searchParams.token) ? searchParams.token : null;

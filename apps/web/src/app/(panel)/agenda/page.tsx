@@ -22,11 +22,12 @@ const OVERDUE_LIMIT = 50;
  * equipo, mezclado. El día no está paginado —llega entero—, así que agrupar y filtrar del lado del
  * navegador es correcto y no esconde nada.
  */
-export default async function AgendaPage({
-  searchParams,
-}: {
-  searchParams: { date?: string; view?: string; gestor?: string; tipo?: string; estado?: string };
-}) {
+export default async function AgendaPage(
+  props: {
+    searchParams: Promise<{ date?: string; view?: string; gestor?: string; tipo?: string; estado?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.AGENDA_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.agenda');

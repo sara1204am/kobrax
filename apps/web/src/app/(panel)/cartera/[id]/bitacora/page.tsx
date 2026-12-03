@@ -20,13 +20,14 @@ const LIMIT = 50;
  * 🔴 **Pagina de verdad, contra la base.** El endpoint une las tres fuentes con `UNION ALL` y ordena
  * ahí: traer «las últimas de cada una» y mezclarlas acá daría una segunda página que miente.
  */
-export default async function BitacoraPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: { page?: string };
-}) {
+export default async function BitacoraPage(
+  props: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<{ page?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const t = await getTranslations('portfolio');
   const page = Math.max(1, Number(searchParams.page) || 1);
 

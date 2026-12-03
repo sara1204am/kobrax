@@ -13,7 +13,8 @@ import { OfficeTypesCard } from './office-types-card';
  * cada uno y cambia de catálogo sin volver al servidor. El abierto viaja en `?c=`; uno inventado cae al primero.
  * Pide `catalog:read`; la edición, `catalog:write` (la API valida los dos).
  */
-export default async function CuentaCatalogosPage({ searchParams }: { searchParams: { c?: string } }) {
+export default async function CuentaCatalogosPage(props: { searchParams: Promise<{ c?: string }> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.CATALOG_READ);
   if (blocked) return blocked;
   const t = await getTranslations('account');

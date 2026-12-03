@@ -44,13 +44,14 @@ const DAY_LIMIT = 100;
  * 🔴 **Qué botones se ven lo dice la API** (`capabilities`), no se deduce acá del rol: quien armó la ruta, su cobrador,
  * el administrador y el resto tienen cada uno lo suyo, y repetir esa regla en el panel es repartirla en dos lugares.
  */
-export default async function RutaPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string };
-  searchParams: PlanParams & { editar?: string };
-}) {
+export default async function RutaPage(
+  props: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<PlanParams & { editar?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const blocked = await requirePermission(Permission.ROUTE_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.routes');

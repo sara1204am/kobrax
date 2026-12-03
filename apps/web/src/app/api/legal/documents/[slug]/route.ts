@@ -13,7 +13,8 @@ const VERSION = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,30}$/;
  * Público a propósito: se tiene que poder leer antes de aceptar. **El modal del registro pide la versión exacta que va a aceptar**
  * (la que devolvió `signup-documents`), así que lo que se lee es lo mismo que se acepta.
  */
-export async function GET(req: Request, { params }: { params: { slug: string } }): Promise<NextResponse> {
+export async function GET(req: Request, props: { params: Promise<{ slug: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   const { slug } = params;
   const version = new URL(req.url).searchParams.get('version');
   if (!SLUG.test(slug) || (version !== null && !VERSION.test(version))) {

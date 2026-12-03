@@ -12,7 +12,8 @@ import { RoleEditor } from '@/components/roles/role-editor';
  * Editar los permisos de un rol (vista C del plan de F14 · F7). Pide `role:write`. El administrador no se edita: si se llega por la URL se explica.
  * Todo el estado vive en el editor hasta confirmar; las reglas de verdad las hace cumplir la API.
  */
-export default async function EditRolePage({ params }: { params: { key: string } }) {
+export default async function EditRolePage(props: { params: Promise<{ key: string }> }) {
+  const params = await props.params;
   const blocked = await requirePermission(Permission.ROLE_WRITE);
   if (blocked) return blocked;
   const t = await getTranslations('roles');

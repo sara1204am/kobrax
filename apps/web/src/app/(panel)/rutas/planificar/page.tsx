@@ -33,7 +33,8 @@ import { requirePermission } from '@/lib/authz';
  *
  * Abre en MAÑANA: planificar es preparar el trabajo que viene, el de hoy ya está en la calle.
  */
-export default async function PlanificarPage({ searchParams }: { searchParams: PlanParams }) {
+export default async function PlanificarPage(props: { searchParams: Promise<PlanParams> }) {
+  const searchParams = await props.searchParams;
   const blocked = await requirePermission(Permission.ROUTE_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.routes.planning');

@@ -4,7 +4,7 @@ import { apiCall, sameOrigin } from '@/lib/bff';
 import { apiError } from '@/lib/auth-flow';
 
 interface Ctx {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 /**
@@ -18,7 +18,8 @@ interface Ctx {
  * hay que decir **cómo** se pone al día, y un `DELETE` con cuerpo es una de esas cosas que a veces
  * el proxy de alguien borra en el camino.
  */
-export async function POST(req: Request, { params }: Ctx): Promise<NextResponse> {
+export async function POST(req: Request, props: Ctx): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

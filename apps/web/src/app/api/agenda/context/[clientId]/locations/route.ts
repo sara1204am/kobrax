@@ -10,7 +10,8 @@ import { apiError } from '@/lib/auth-flow';
  * domicilio al que va a ir — si no, una visita a una dirección que nadie tipeó todavía es imposible
  * de agendar, que es exactamente el caso que trae a alguien acá.
  */
-export async function POST(req: Request, { params }: { params: { clientId: string } }): Promise<NextResponse> {
+export async function POST(req: Request, props: { params: Promise<{ clientId: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

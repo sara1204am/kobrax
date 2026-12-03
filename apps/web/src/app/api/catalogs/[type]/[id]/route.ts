@@ -3,10 +3,8 @@ import { apiCall, sameOrigin } from '@/lib/bff';
 import { apiError } from '@/lib/auth-flow';
 
 /** Un ítem de catálogo: editar y quitar (soft-delete). `catalog:write` lo valida la API. */
-export async function PATCH(
-  req: Request,
-  { params }: { params: { type: string; id: string } },
-): Promise<NextResponse> {
+export async function PATCH(req: Request, props: { params: Promise<{ type: string; id: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }
@@ -19,10 +17,8 @@ export async function PATCH(
   return NextResponse.json({ data: body.data });
 }
 
-export async function DELETE(
-  req: Request,
-  { params }: { params: { type: string; id: string } },
-): Promise<NextResponse> {
+export async function DELETE(req: Request, props: { params: Promise<{ type: string; id: string }> }): Promise<NextResponse> {
+  const params = await props.params;
   if (!sameOrigin(req)) {
     return NextResponse.json({ error: { code: 'CSRF', message: 'Origen no permitido' } }, { status: 403 });
   }

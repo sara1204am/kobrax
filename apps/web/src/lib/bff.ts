@@ -1,4 +1,7 @@
-import { cookies, headers as requestHeaders } from 'next/headers';
+import {
+  cookies,
+  headers as requestHeaders,
+} from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { NextResponse } from 'next/server';
 import { SESSION_CHANGED_CODE, SESSION_HEADER, sessionIdFromToken } from './session-sync';
@@ -44,10 +47,10 @@ export interface ApiEnvelope<T> {
 }
 
 /** El `x-k-session` del pedido (si lo hay) no coincide con la sesión de la cookie de acceso. */
-export function sessionMismatch(access: string): boolean {
+export async function sessionMismatch(access: string): Promise<boolean> {
   let claimed: string | null = null;
   try {
-    claimed = requestHeaders().get(SESSION_HEADER);
+    claimed = (await requestHeaders()).get(SESSION_HEADER);
   } catch {
     return false; // fuera de un request (tests, build): nada que comparar
   }
@@ -74,9 +77,9 @@ function sessionChangedResult(): { status: number; body: ApiEnvelope<never> } {
  * la misma IP, y el límite de intentos de login contaría a todo el mundo junto. La API sólo cree en
  * `X-Forwarded-For` si viene de loopback (`trust proxy`), así que un cliente de internet no lo puede falsear.
  */
-function forwardClient(out: Headers): void {
+async function forwardClient(out: Headers): Promise<void> {
   try {
-    const incoming = requestHeaders();
+    const incoming = await requestHeaders();
     const ua = incoming.get('user-agent');
     const xff = incoming.get('x-forwarded-for');
     if (ua) out.set('user-agent', ua);
@@ -99,14 +102,14 @@ export async function apiCall<T>(
    * server actions). En una pantalla de servidor no se puede: se manda a `/api/auth/renew`, que renueva y vuelve acá.
    * Un 401 no ejecuta nada en el servidor, así que reintentar también es seguro para un POST.
    */
-  if (cookies().get(RENEWED_COOKIE)) return first; // ya se renovó hace instantes y sigue obsoleto → sesión terminada (login)
+  if ((await cookies()).get(RENEWED_COOKIE)) return first; // ya se renovó hace instantes y sigue obsoleto → sesión terminada (login)
   try {
-    cookies().set(RENEWED_COOKIE, '1', { ...base, maxAge: RENEWED_MAX_AGE });
+    (await cookies()).set(RENEWED_COOKIE, '1', { ...base, maxAge: RENEWED_MAX_AGE });
   } catch {
     // Pantalla de servidor: no puede escribir cookies.
     let back = '/dashboard';
     try {
-      back = requestHeaders().get(PATH_HEADER) || back;
+      back = (await requestHeaders()).get(PATH_HEADER) || back;
     } catch {
       // fuera de un pedido
     }
@@ -114,14 +117,14 @@ export async function apiCall<T>(
   }
   const tokens = await refreshTokens();
   if (!tokens) return first;
-  cookies().set(COOKIE.access, tokens.accessToken, { ...base, maxAge: ACCESS_MAX_AGE });
-  cookies().set(COOKIE.refresh, tokens.refreshToken, { ...base, maxAge: REFRESH_MAX_AGE });
+  (await cookies()).set(COOKIE.access, tokens.accessToken, { ...base, maxAge: ACCESS_MAX_AGE });
+  (await cookies()).set(COOKIE.refresh, tokens.refreshToken, { ...base, maxAge: REFRESH_MAX_AGE });
   return apiCallOnce<T>(path, init, tokens.accessToken);
 }
 
 /** Pide un par nuevo con el refresh de la cookie. `null` si no hay refresh o la API lo rechaza. */
 export async function refreshTokens(): Promise<{ accessToken: string; refreshToken: string } | null> {
-  const refresh = cookies().get(COOKIE.refresh)?.value;
+  const refresh = (await cookies()).get(COOKIE.refresh)?.value;
   if (!refresh) return null;
   try {
     const r = await fetch(`${API_BASE}/auth/refresh`, {
@@ -147,16 +150,16 @@ async function apiCallOnce<T>(
   const headers = new Headers(init.headers);
   headers.set('content-type', 'application/json');
   headers.set('x-client-type', 'web');
-  forwardClient(headers);
+  await forwardClient(headers);
   if (init.auth) {
-    const access = accessOverride ?? cookies().get(COOKIE.access)?.value;
+    const access = accessOverride ?? (await cookies()).get(COOKIE.access)?.value;
     if (access) {
       /*
        * Control de sesión (W-LOG-54): la pestaña manda con qué sesión se cargó. Si la cookie ya es de
        * otra (login/cambio de empresa en otra pestaña), se rechaza **sin llamar a la API**: así una
        * pestaña dormida no guarda nada en la cuenta equivocada ni a nombre de otra persona.
        */
-      if (!accessOverride && sessionMismatch(access)) return sessionChangedResult();
+      if (!accessOverride && (await sessionMismatch(access))) return sessionChangedResult();
       headers.set('authorization', `Bearer ${access}`);
     }
   }
@@ -207,9 +210,9 @@ export function pageMeta(
  * (`FormData`, cuyo `content-type` lo pone el navegador con su boundary) y descargarlo
  * (binario, que no pasa por `res.json()`). `apiCall` no sirve para esos dos casos.
  */
-export function bearerHeaders(): Record<string, string> {
+export async function bearerHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = { 'x-client-type': 'web' };
-  const access = cookies().get(COOKIE.access)?.value;
+  const access = (await cookies()).get(COOKIE.access)?.value;
   if (access) headers.authorization = `Bearer ${access}`;
   return headers;
 }

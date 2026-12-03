@@ -44,7 +44,7 @@ export function DashboardGrid({
   const toast = useToast();
   const { containerRef, width, mounted } = useContainerWidth();
   const [layout, setLayout] = useState<LayoutItem[]>(() => toLayout(widgets));
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const dirty = useRef(false);
   const seen = useRef(widgets);
 

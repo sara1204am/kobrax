@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: 'Kobrax', robots: { index: false, fol
 const TOKEN = /^[A-Za-z0-9_-]{20,100}$/;
 
 /** Confirmar el correo de una solicitud hecha por el formulario público. Sin sesión. */
-export default async function VerifyReportPage({ searchParams }: { searchParams: { token?: string } }) {
+export default async function VerifyReportPage(props: { searchParams: Promise<{ token?: string }> }) {
+  const searchParams = await props.searchParams;
   const t = await getTranslations('report.verify');
   const tl = await getTranslations('legal.document');
   const token = searchParams.token && TOKEN.test(searchParams.token) ? searchParams.token : null;

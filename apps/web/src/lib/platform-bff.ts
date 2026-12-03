@@ -22,13 +22,13 @@ export function clearPlatformCookie(res: NextResponse): void {
   res.cookies.set(PLATFORM_COOKIE, '', { ...base, maxAge: 0 });
 }
 
-export function platformToken(): string | undefined {
-  return cookies().get(PLATFORM_COOKIE)?.value;
+export async function platformToken(): Promise<string | undefined> {
+  return (await cookies()).get(PLATFORM_COOKIE)?.value;
 }
 
 /** Llama a la API con el token de plataforma. Sin cookie ⇒ 401 sin salir a la red. */
 export async function platformCall<T>(path: string, init: RequestInit = {}): Promise<{ status: number; body: ApiEnvelope<T> }> {
-  const token = platformToken();
+  const token = await platformToken();
   if (!token) {
     return {
       status: 401,

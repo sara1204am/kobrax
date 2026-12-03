@@ -9,12 +9,13 @@ import { API_BASE, bearerHeaders } from '@/lib/bff';
  * cookie. Sin este proxy habría que exponer la API al navegador, que es justo lo que el BFF
  * existe para evitar.
  */
-export async function GET(_req: Request, { params }: { params: { name: string } }): Promise<Response> {
+export async function GET(_req: Request, props: { params: Promise<{ name: string }> }): Promise<Response> {
+  const params = await props.params;
   // Idem `account/upload`: `fetch` crudo necesita su propio try/catch.
   let res: Response;
   try {
     res = await fetch(`${API_BASE}/uploads/${encodeURIComponent(params.name)}`, {
-      headers: bearerHeaders(),
+      headers: await bearerHeaders(),
       cache: 'no-store',
     });
   } catch {

@@ -42,13 +42,14 @@ type Tab = (typeof TABS)[number];
  * Tres pestañas, que viven en la URL (`?tab=`): lo que se ve al abrir es el historial si la parada ya se visitó, y la
  * ficha si todavía no. Los `?tab=info|credit|locations` de antes caen en la ficha.
  */
-export default async function ParadaPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string; sid: string };
-  searchParams: { tab?: string };
-}) {
+export default async function ParadaPage(
+  props: {
+    params: Promise<{ id: string; sid: string }>;
+    searchParams: Promise<{ tab?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const blocked = await requirePermission(Permission.ROUTE_READ);
   if (blocked) return blocked;
   const t = await getTranslations('panel.routes');
