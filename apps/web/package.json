@@ -16,8 +16,8 @@
     "next": "~15.5.29",
     "next-intl": "^4.13.5",
     "qrcode": "^1.5.4",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
     "react-grid-layout": "^2.2.4"
   },
   "devDependencies": {
@@ -27,8 +27,8 @@
     "@testing-library/user-event": "^14.5.2",
     "@types/node": "^20.16.5",
     "@types/qrcode": "^1.5.5",
-    "@types/react": "~19.0.14",
-    "@types/react-dom": "~19.0.6",
+    "@types/react": "~19.1.10",
+    "@types/react-dom": "~19.1.7",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
     "jsdom": "^25.0.1",
