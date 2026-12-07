@@ -80,3 +80,5 @@
 | Web en pantalla con sesión · teléfono (T7) | sin probar | pendiente |
 
 **T7 teléfono, salto 53 (2026-12-07, usuaria):** probó el APK y reporta «funciona». Sin detalle por paso; push remoto y rechazo de certificado ajeno **no probados**. Falta la web en pantalla con sesión (login, panel, cartera, registrar pago).
+
+**T7 web en pantalla, salto 53 (2026-12-07, usuaria):** con la web (Next 15.5.29, React 19) y la API levantadas desde `f16/p0b-sdk53` sobre la base de desarrollo, la usuaria reporta «todo funciona». Sin detalle por paso. **T7 cerrado** (teléfono y web). Nota de entorno: en el worktree hay que copiar `.env` y construir `packages/database` (`db:generate` + `build`) y `packages/shared` antes de arrancar la API.
