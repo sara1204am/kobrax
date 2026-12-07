@@ -78,3 +78,5 @@
 | APK arm64 release | compilado; `targetSdk 35`, arquitectura vieja | PASS |
 | Permisos y reglas vs APK 52 | mismas reglas de respaldo/pinning; 2 permisos menos (`ACTIVITY_RECOGNITION`, `READ_GSERVICES`) | PASS |
 | Web en pantalla con sesión · teléfono (T7) | sin probar | pendiente |
+
+**T7 teléfono, salto 53 (2026-12-07, usuaria):** probó el APK y reporta «funciona». Sin detalle por paso; push remoto y rechazo de certificado ajeno **no probados**. Falta la web en pantalla con sesión (login, panel, cartera, registrar pago).
