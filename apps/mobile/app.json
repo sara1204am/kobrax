@@ -24,6 +24,8 @@
     "android": {
       "package": "demo.kobrax.mobile",
       "versionCode": 10100,
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
       "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "POST_NOTIFICATIONS"]
     },
     "plugins": [
