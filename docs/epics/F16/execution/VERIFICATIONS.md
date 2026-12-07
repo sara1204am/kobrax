@@ -82,3 +82,19 @@
 **T7 teléfono, salto 53 (2026-12-07, usuaria):** probó el APK y reporta «funciona». Sin detalle por paso; push remoto y rechazo de certificado ajeno **no probados**. Falta la web en pantalla con sesión (login, panel, cartera, registrar pago).
 
 **T7 web en pantalla, salto 53 (2026-12-07, usuaria):** con la web (Next 15.5.29, React 19) y la API levantadas desde `f16/p0b-sdk53` sobre la base de desarrollo, la usuaria reporta «todo funciona». Sin detalle por paso. **T7 cerrado** (teléfono y web). Nota de entorno: en el worktree hay que copiar `.env` y construir `packages/database` (`db:generate` + `build`) y `packages/shared` antes de arrancar la API.
+
+## 2026-12-07 · P0-B salto 54 (T8–T10) · `f16/p0b-sdk54`
+
+| Qué | Resultado | Estado |
+|---|---|---|
+| Móvil `tsc --noEmit` · web `tsc --noEmit` | exit 0 · exit 0 | PASS |
+| `jest` móvil | 95 suites / 1104 pruebas | PASS |
+| `expo-doctor` | 18/18 (con `react-native-reanimated` en `expo.install.exclude`) | PASS |
+| APK arm64 release | `BUILD SUCCESSFUL`; 1.º intento falló: Reanimated 4 exige Nueva Arq.; 2.º: faltó `EXPO_NO_METRO_WORKSPACE_ROOT=1` en Gradle | PASS (3.er intento) |
+| V-B3 `aapt` | `targetSdkVersion=36`, `compileSdk=36`, `minSdk=24` | PASS |
+| V-B4 16 KB | 17 `.so` arm64: `p_align` = 0x4000 en todos; `zipalign -c -P 16` verificado | PASS |
+| Permisos vs APK 53 | 35 permisos, idénticos | PASS |
+| Web `vitest` / `build` con React 19.1.0 | sin repetir | pendiente |
+| Teléfono: V-B5, V-B6, V-B7, V-B8, edge-to-edge | sin probar | pendiente (usuaria) |
+
+**Desviación:** SDK 54 trae Reanimated 4, que exige Nueva Arquitectura; se fija Reanimated 3.19.5 (nadie lo importa en `src`/`app`; solo el plugin de Babel). La Nueva Arq. sigue en P0-D1. APK: `kobrax-1.1.0-10100-release-arm64-f16-p0b-sdk54.apk`.
