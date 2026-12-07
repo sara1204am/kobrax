@@ -1,5 +1,5 @@
 /** V-A5 · el verificador reporta fotos faltantes, huérfanas y filas ilegibles, sin borrar ni mover nada y sin PII en el reporte. */
-jest.mock('expo-file-system', () => ({ documentDirectory: 'file:///data/files/', getInfoAsync: jest.fn(), readDirectoryAsync: jest.fn() }));
+jest.mock('expo-file-system/legacy', () => ({ documentDirectory: 'file:///data/files/', getInfoAsync: jest.fn(), readDirectoryAsync: jest.fn() }));
 jest.mock('./at-rest', () => ({ getKey: jest.fn(async () => new Uint8Array(32)) }));
 jest.mock('./db', () => ({ queuePayloadsForVerification: jest.fn(async () => []) }));
 

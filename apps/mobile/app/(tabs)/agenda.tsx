@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AgendaItemStatus, type AgendaItemDetail } from '@kobrax/shared';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { FlashList, type FlashList as FlashListType } from '@shopify/flash-list';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { router, useFocusEffect } from 'expo-router';
 import { COLORS, RADIUS, SPACING, TYPE } from '@/theme';
@@ -46,7 +46,7 @@ export default function AgendaScreen() {
   const [showPicker, setShowPicker] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const reqRef = useRef(0);
-  const stripRef = useRef<FlashListType<Date> | null>(null);
+  const stripRef = useRef<FlashListRef<Date> | null>(null);
 
   const today = useMemo(() => utcToday(), []);
   const days = useMemo(() => Array.from({ length: RANGE * 2 + 1 }, (_, i) => addDays(today, i - RANGE)), [today]);
@@ -155,7 +155,6 @@ export default function AgendaScreen() {
             showsHorizontalScrollIndicator={false}
             data={days}
             keyExtractor={isoDate}
-            estimatedItemSize={48}
             initialScrollIndex={RANGE}
             // `initialScrollIndex` deja hoy pegado al borde izquierdo; recién con la lista medida
             // se puede centrar de verdad (el foco solo no alcanza en el primer render).

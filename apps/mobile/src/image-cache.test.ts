@@ -6,7 +6,7 @@ jest.mock('./db', () => ({
   getMeta: jest.fn(async (k: string) => mockMeta.get(k) ?? null),
   setMeta: jest.fn(async (k: string, v: string) => void mockMeta.set(k, v)),
 }));
-jest.mock('expo-file-system', () => ({
+jest.mock('expo-file-system/legacy', () => ({
   documentDirectory: 'file:///doc/',
   makeDirectoryAsync: jest.fn(async () => undefined),
   getInfoAsync: jest.fn(async (path: string) =>
@@ -61,7 +61,7 @@ describe('ensureImage', () => {
 
   it('la segunda vez sale de la caché sin descargar', async () => {
     await ensureImage(URL, 'tok', 100);
-    const fs = jest.requireMock('expo-file-system') as { downloadAsync: jest.Mock };
+    const fs = jest.requireMock('expo-file-system/legacy') as { downloadAsync: jest.Mock };
     fs.downloadAsync.mockClear();
     expect(await ensureImage(URL, 'tok', 200)).toBe(`file:///doc/image-cache/${HASH}.jpg`);
     expect(fs.downloadAsync).not.toHaveBeenCalled();

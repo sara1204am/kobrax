@@ -11,7 +11,7 @@
  *  · si la copia falla (disco lleno, URI que no se deja copiar) se encola la ruta original: peor es no encolar;
  *  · al enviar, `photoExists` decide si la foto sigue ahí. Si no, el fallo es **explícito** (ver `queue.ts`).
  */
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { nuevoId } from './ids';
 
 /** Una foto todavía en el teléfono. Se sube al drenar; **se guarda la ruta, no los bytes**. */
@@ -64,7 +64,7 @@ export async function queuePhotosUsage(): Promise<{ count: number; bytes: number
     const names = await FileSystem.readDirectoryAsync(dir);
     let bytes = 0;
     for (const name of names) {
-      const info = await FileSystem.getInfoAsync(`${dir}${name}`, { size: true });
+      const info = await FileSystem.getInfoAsync(`${dir}${name}`);
       if (info.exists && 'size' in info && typeof info.size === 'number') bytes += info.size;
     }
     return { count: names.length, bytes };

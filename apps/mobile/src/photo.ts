@@ -5,7 +5,7 @@
  * En un dev build propio la cámara es confiable.
  */
 import { Alert } from 'react-native';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { PENDING_PHOTOS_MAX_BYTES, canQueuePhoto } from '@kobrax/shared';
@@ -25,7 +25,7 @@ const nativeOps: PhotoOps = {
     return { uri: out.uri };
   },
   sizeOf: async (uri) => {
-    const info = await FileSystem.getInfoAsync(uri, { size: true });
+    const info = await FileSystem.getInfoAsync(uri);
     return info.exists && 'size' in info && typeof info.size === 'number' ? info.size : null;
   },
 };

@@ -10,7 +10,7 @@
  * Nunca se escribe sobre la base viva y nunca se borra nada de ella. El respaldo anterior **solo se reemplaza cuando el nuevo ya
  * está escrito y validado** (se crea con nombre temporal): un fallo a medias no deja al teléfono sin respaldo bueno.
  */
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as SQLite from 'expo-sqlite';
 import Constants from 'expo-constants';
 import { nuevoId } from './ids';
@@ -69,7 +69,7 @@ export async function deleteBackup(): Promise<void> {
 }
 
 async function sizeOf(uri: string): Promise<number> {
-  const info = await FileSystem.getInfoAsync(uri, { size: true });
+  const info = await FileSystem.getInfoAsync(uri);
   return info.exists && 'size' in info && typeof info.size === 'number' ? info.size : 0;
 }
 

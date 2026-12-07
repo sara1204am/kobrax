@@ -12,7 +12,7 @@ const mockFs = {
   infoThrows: false,
 };
 
-jest.mock('expo-file-system', () => ({
+jest.mock('expo-file-system/legacy', () => ({
   get documentDirectory() {
     return mockFs.documentDirectory;
   },
@@ -98,7 +98,7 @@ describe('deleteQueuePhoto', () => {
   });
 
   it('un error al borrar no hace fallar el envío', async () => {
-    const fs = jest.requireMock('expo-file-system') as { deleteAsync: jest.Mock };
+    const fs = jest.requireMock('expo-file-system/legacy') as { deleteAsync: jest.Mock };
     fs.deleteAsync.mockRejectedValueOnce(new Error('boom'));
     await expect(deleteQueuePhoto('file:///docs/queue-photos/a.jpg')).resolves.toBeUndefined();
   });

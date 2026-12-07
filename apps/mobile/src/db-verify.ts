@@ -6,7 +6,7 @@
  * repara nada (la limpieza de huérfanas es una decisión aparte, P1). El reporte lleva **solo contadores**: sin rutas, sin
  * nombres, sin contenido (RULES F16-C).
  */
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { getKey } from './at-rest';
 import { queuePayloadsForVerification } from './db';
 
