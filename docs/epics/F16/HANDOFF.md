@@ -1,5 +1,11 @@
 # F16 · HANDOFF
 
+## Sesión 2026-12-07/08 — P0-B saltos 53 y 54
+- **Dónde quedó:** T7 cerrado (APK 53 y web en pantalla, «funciona» según la usuaria). Rama `f16/p0b-sdk54` (local, sin push, en `C:\kb-sdk`, desde `-sdk53`): SDK 54.0.38, RN 0.81.5, React 19.1.0 en web y móvil, `expo-file-system/legacy`, FlashList v2, edge-to-edge explícito, Reanimated 3.19.5 (desviación: Reanimated 4 exige Nueva Arq.). APK: `C:\Startup Kobraxpk\…-f16-p0b-sdk54.apk`. Evidencia: `execution/VERIFICATIONS.md` (2026-12-07).
+- **Falta:** prueba en teléfono (V-B5 push y pinning, V-B6, V-B7 fotos de 51, V-B8 cola pendiente, edge-to-edge) · D-20 (API 37 en Play Console) · G5–G7 de P0-B (`/code-review` por rama) · antes del merge a `dev`, versión de Node del servidor.
+- **Siguiente paso autorizado:** ninguno más sin tu resultado de teléfono; G6/G7 solo con tu orden. Sin push ni PR.
+- **Trampas:** en `C:\kb-sdk` hay que copiar `.env` y construir `packages/database` y `shared` antes de la API; Gradle necesita `EXPO_NO_METRO_WORKSPACE_ROOT=1`, `ANDROID_HOME=C:/Android/Sdk`; un build tarda 12–35 min.
+
 ## Sesión 2026-12-03 (noche) — salto 52 compilado
 - **Dónde quedó:** T1 y T2 hechas en `f16/p0b-sdk52` (commits locales, sin push). Falta **T3: prueba en teléfono (usuaria)** con `kobrax-1.1.0-10100-release-arm64-f16-p0b-sdk52.apk`.
 - PR #52 mergeado a `dev` (`c28c1f6`); falta APK desde `dev`. Producción sin cambios.

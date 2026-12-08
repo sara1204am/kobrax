@@ -21,7 +21,7 @@
 **Documentos de la fase:** `SECURITY-PRIVACY.md` (rector) · `REQUISITOS-NORMATIVOS.md` · `DATA-INVENTORY.md` · `DATA-RETENTION.md` · `PERMISSIONS-MATRIX.md` · `SECURITY-VERIFICATIONS.md`. **Cumplimiento declarado: ninguno** (ni GDPR, ni Play, ni MASVS); textos legales 0.1.0 sin revisión de abogado.
 
 ## Fase vigente
-**P0-B en ejecución (salto 52).** P0-A cerrada el 2026-12-03 en `f16/p0a-datos-locales` (con push, sin PR). G4 de P0-B y D-22 (subir la web) aprobados el 2026-12-03.
+**P0-B en ejecución (salto 54 compilado, falta teléfono).** Saltos 52 y 53 con T3 y T7 cerrados (teléfono y web, según la usuaria). Salto 54 (`f16/p0b-sdk54`, local): `tsc`, `jest`, `vitest`, `expo-doctor` en verde; APK con `targetSdk 36` y 16 KB medidos; **sin probar en teléfono** (V-B5…V-B8, edge-to-edge) ni D-20 (fecha API 37). Reanimated fijado en 3.19.5 (la Nueva Arq. sigue en P0-D1). P0-A cerrada 2026-12-03.
 
 ## Tareas de documentación
 | ID | Tarea | Estado |
