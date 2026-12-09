@@ -80,7 +80,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView keyboardShouldPersistTaps="handled" style={s.screen} contentContainerStyle={{ paddingBottom: 32 }}>
         {/* Header navy con marca y encabezado */}
         <View style={s.header}>

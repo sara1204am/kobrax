@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { MODAL_METRICS } from './ui';
 import {
   canSubmitLegal,
   parseLegal,
@@ -127,8 +129,9 @@ function DocumentModal({
   }, [visible, load]);
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} accessibilityViewIsModal>
-      <View style={{ flex: 1, backgroundColor: COLORS.white }}>
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose} accessibilityViewIsModal statusBarTranslucent navigationBarTranslucent>
+      <SafeAreaProvider initialMetrics={MODAL_METRICS}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.white }}>
         <View style={{ padding: SPACING.lg, borderBottomWidth: 1, borderBottomColor: COLORS.border }}>
           <Text accessibilityRole="header" style={TYPE.h2}>{doc?.title ?? ''}</Text>
           {doc && <Text style={TYPE.secondary}>Versión {doc.version}</Text>}
@@ -154,7 +157,8 @@ function DocumentModal({
           />
           <Button label="Cerrar" variant="ghost" onPress={onClose} />
         </View>
-      </View>
+      </SafeAreaView>
+      </SafeAreaProvider>
     </Modal>
   );
 }

@@ -4,9 +4,12 @@
  * El TabBar lo cubre el `Tabs` nativo de expo-router (ver app/(tabs)/_layout.tsx).
  */
 import { type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+
+/** Métricas con las que arranca el proveedor de un `Modal` (sin ellas no pinta hasta medir; en pruebas nunca mide). */
+export const MODAL_METRICS = initialWindowMetrics ?? { frame: { x: 0, y: 0, width: 0, height: 0 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 import { AgendaItemStatus, AgendaItemType, AgendaOutcome, PortfolioStatus, RouteStatus, RouteStopStatus, type CollectionPriority, type MoraSituation } from '@kobrax/shared';
 import { useNetStore } from './store/net';
 import { COLORS, RADIUS, SPACING, TYPE } from './theme';
@@ -613,14 +616,28 @@ export function BottomSheet({
   children: ReactNode;
 }) {
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      {/* Un `Modal` es otra ventana: necesita su propio proveedor para conocer los márgenes del sistema (edge-to-edge, SDK 54). */}
+      <SafeAreaProvider initialMetrics={MODAL_METRICS}>
+        <BottomSheetBody onClose={onClose} title={title}>
+          {children}
+        </BottomSheetBody>
+      </SafeAreaProvider>
+    </Modal>
+  );
+}
+
+function BottomSheetBody({ onClose, title, children }: { onClose: () => void; title?: string; children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <KeyboardAvoidingView behavior="padding" style={styles.sheetHost}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Cerrar" />
-      <View style={styles.sheet}>
+      <View style={[styles.sheet, { paddingBottom: SPACING.xxl + insets.bottom, maxHeight: '90%' }]}>
         <View style={styles.sheetGrip} />
         {title && <Text style={styles.sheetTitle}>{title}</Text>}
         {children}
       </View>
-    </Modal>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -892,6 +909,7 @@ const styles = StyleSheet.create({
   emptyIcon: { fontSize: 40 },
   emptyTitle: { ...TYPE.h3, textAlign: 'center' },
   emptyHint: { ...TYPE.secondary, textAlign: 'center' },
+  sheetHost: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: 'rgba(26,43,62,0.4)' },
   sheet: {
     backgroundColor: COLORS.white,

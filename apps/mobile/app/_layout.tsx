@@ -3,7 +3,7 @@ import { AppState, View, type AppStateStatus } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getSession, shouldRelock } from '@/session';
 import { isBiometricEnabled } from '@/biometric';
 import { OfflineIndicator } from '@/ui';
@@ -95,10 +95,23 @@ export default function RootLayout() {
       <View style={{ flex: 1 }}>
         <SafeModeBanner />
         <OfflineIndicator onPressPending={() => router.push('/pendientes')} />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.bg } }} />
+        <RootStack />
         {/* Encima de todo: con la versión vencida (426) la app no sigue como si nada. Lo pendiente queda a salvo. */}
         <UpgradeGate />
       </View>
     </SafeAreaProvider>
+  );
+}
+
+/**
+ * Pilas de pantallas. Con edge-to-edge (SDK 54, Android 15+) la app se dibuja bajo la barra de navegación: las pantallas
+ * fuera de las tabs (formularios con pie fijo) reciben el margen inferior del sistema. Las tabs ya lo resuelven con su barra.
+ */
+function RootStack() {
+  const insets = useSafeAreaInsets();
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.bg, paddingBottom: insets.bottom } }}>
+      <Stack.Screen name="(tabs)" options={{ contentStyle: { backgroundColor: COLORS.bg } }} />
+    </Stack>
   );
 }
