@@ -13,6 +13,7 @@ import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import type { AgendaListItem } from '@kobrax/shared';
 import * as db from './db';
+import { displayBehavior } from './notification-behavior';
 import { MAX_REMINDERS, overflowIds, planReminders, reminderId } from './agenda-reminders';
 
 const CHANNEL = 'agenda';
@@ -22,7 +23,7 @@ const PREFIX = 'agenda:';
 /** Una sola vez, al arrancar: cómo se muestra un aviso con la app abierta y el canal de Android. */
 export async function configureAgendaNotifications(): Promise<void> {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+    handleNotification: async () => displayBehavior(true),
   });
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, {

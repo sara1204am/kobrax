@@ -12,6 +12,7 @@
  *  · al enviar, `photoExists` decide si la foto sigue ahí. Si no, el fallo es **explícito** (ver `queue.ts`).
  */
 import * as FileSystem from 'expo-file-system/legacy';
+import { fileSizeOf } from './file-size';
 import { nuevoId } from './ids';
 
 /** Una foto todavía en el teléfono. Se sube al drenar; **se guarda la ruta, no los bytes**. */
@@ -65,7 +66,7 @@ export async function queuePhotosUsage(): Promise<{ count: number; bytes: number
     let bytes = 0;
     for (const name of names) {
       const info = await FileSystem.getInfoAsync(`${dir}${name}`);
-      if (info.exists && 'size' in info && typeof info.size === 'number') bytes += info.size;
+      bytes += fileSizeOf(info, 'queue-photos') ?? 0;
     }
     return { count: names.length, bytes };
   } catch {

@@ -10,6 +10,7 @@
  *  · El permiso se pide **una sola vez** (`ensureNotificationPermission`): insistir después de un «no» desinstala la app.
  */
 import { Platform } from 'react-native';
+import { displayBehavior } from './notification-behavior';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { apiMutate } from './api-client';
@@ -104,9 +105,9 @@ export function pushNotificationHandler(): Notifications.NotificationHandler {
     handleNotification: async (n) => {
       const data = readPushData(n.request.content.data);
       // Un aviso local de agenda no trae `uid`: sigue mostrándose como siempre.
-      if (!data) return { shouldShowAlert: true, shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false };
+      if (!data) return displayBehavior(true);
       const mine = isForUser(data, await getUserId());
-      return { shouldShowAlert: mine, shouldShowBanner: mine, shouldShowList: mine, shouldPlaySound: false, shouldSetBadge: false };
+      return displayBehavior(mine);
     },
   };
 }

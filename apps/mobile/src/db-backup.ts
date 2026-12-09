@@ -11,6 +11,7 @@
  * está escrito y validado** (se crea con nombre temporal): un fallo a medias no deja al teléfono sin respaldo bueno.
  */
 import * as FileSystem from 'expo-file-system/legacy';
+import { fileSizeOf } from './file-size';
 import * as SQLite from 'expo-sqlite';
 import Constants from 'expo-constants';
 import { nuevoId } from './ids';
@@ -70,7 +71,7 @@ export async function deleteBackup(): Promise<void> {
 
 async function sizeOf(uri: string): Promise<number> {
   const info = await FileSystem.getInfoAsync(uri);
-  return info.exists && 'size' in info && typeof info.size === 'number' ? info.size : 0;
+  return fileSizeOf(info, 'db-backup') ?? 0;
 }
 
 /** Hace falta lugar para una copia de la base (con su `-wal`, que `VACUUM INTO` también absorbe) y el trabajo de la migración: el doble. */

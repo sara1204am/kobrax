@@ -10,6 +10,7 @@
  * Nada de acá lanza hacia afuera: sin foto en caché la pantalla muestra un recuadro, nunca un error.
  */
 import * as FileSystem from 'expo-file-system/legacy';
+import { fileSizeOf } from './file-size';
 import { IMAGE_CACHE_MAX_BYTES } from '@kobrax/shared';
 import { getMeta, setMeta } from './db';
 
@@ -109,7 +110,7 @@ export async function ensureImage(url: string, token: string, now: number = Date
       return null;
     }
     const info = await FileSystem.getInfoAsync(path);
-    const size = info.exists && 'size' in info && typeof info.size === 'number' ? info.size : 0;
+    const size = fileSizeOf(info, 'image-cache') ?? 0;
 
     const index = await readIndex();
     index[name] = { size, usedAt: now };
