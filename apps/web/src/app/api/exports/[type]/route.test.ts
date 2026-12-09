@@ -21,12 +21,12 @@ describe('GET /api/exports/[type]', () => {
         new HttpResponse('a,b', { headers: { 'content-type': 'text/csv', 'content-disposition': 'attachment; filename="mora.csv"' } }),
       ),
     );
-    const res = await GET(req, { params: { type: 'mora' } });
+    const res = await GET(req, { params: Promise.resolve({ type: 'mora' }) });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-disposition')).toContain('mora.csv');
   });
 
   it('🔴 un tipo que la API no expone no se reenvía', async () => {
-    expect((await GET(req, { params: { type: '../users' } })).status).toBe(404);
+    expect((await GET(req, { params: Promise.resolve({ type: '../users' }) })).status).toBe(404);
   });
 });

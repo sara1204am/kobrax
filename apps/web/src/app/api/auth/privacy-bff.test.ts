@@ -75,7 +75,7 @@ describe('BFF · solicitudes de derechos', () => {
   });
 
   it('el cambio de estado transporta estado, nota y justificación, y descarta lo demás', async () => {
-    const res = await orgStatus(json('PATCH', { status: 'REJECTED', rejectionReason: 'Obligación legal', note: 'n', closedAt: 'hoy', events: [] }), { params: { id: ID } });
+    const res = await orgStatus(json('PATCH', { status: 'REJECTED', rejectionReason: 'Obligación legal', note: 'n', closedAt: 'hoy', events: [] }), { params: Promise.resolve({ id: ID }) });
     expect(res.status).toBe(200);
     const [path, init] = apiCall.mock.calls[0]!;
     expect(path).toBe(`/privacy/requests/org/${ID}/status`);
@@ -85,14 +85,14 @@ describe('BFF · solicitudes de derechos', () => {
 
   it('🔴 un id que no es un uuid no llega a la API (400)', async () => {
     for (const id of ['../x', 'abc', `${ID}/../..`]) {
-      expect((await orgStatus(json('PATCH', { status: 'IN_REVIEW' }), { params: { id } })).status, id).toBe(400);
+      expect((await orgStatus(json('PATCH', { status: 'IN_REVIEW' }), { params: Promise.resolve({ id }) })).status, id).toBe(400);
     }
     expect(apiCall).not.toHaveBeenCalled();
   });
 
   it('un error de la API (p. ej. 409 de transición inválida) llega con su código', async () => {
     apiCall.mockResolvedValue({ status: 409, body: { data: null, error: { code: 'PRIVACY_REQUEST_INVALID_TRANSITION', message: 'x' }, meta: {} } });
-    const res = await orgStatus(json('PATCH', { status: 'COMPLETED' }), { params: { id: ID } });
+    const res = await orgStatus(json('PATCH', { status: 'COMPLETED' }), { params: Promise.resolve({ id: ID }) });
     expect(res.status).toBe(409);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe('PRIVACY_REQUEST_INVALID_TRANSITION');
   });

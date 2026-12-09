@@ -53,7 +53,7 @@ const base = {
 };
 
 async function draw() {
-  const ui = await PagoPage({ params: { id: PAYMENT_ID } });
+  const ui = await PagoPage({ params: Promise.resolve({ id: PAYMENT_ID }) });
   return render(ui);
 }
 
@@ -151,7 +151,7 @@ describe('Detalle de un pago', () => {
   });
 
   it('un id que no es uuid es un 404, sin pedirle nada a la API', async () => {
-    await expect(PagoPage({ params: { id: 'loquesea' } })).rejects.toThrow('NEXT_NOT_FOUND');
+    await expect(PagoPage({ params: Promise.resolve({ id: 'loquesea' }) })).rejects.toThrow('NEXT_NOT_FOUND');
     expect(calls).toHaveLength(0);
   });
 });

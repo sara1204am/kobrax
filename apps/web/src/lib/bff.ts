@@ -102,9 +102,10 @@ export async function apiCall<T>(
    * server actions). En una pantalla de servidor no se puede: se manda a `/api/auth/renew`, que renueva y vuelve acá.
    * Un 401 no ejecuta nada en el servidor, así que reintentar también es seguro para un POST.
    */
-  if ((await cookies()).get(RENEWED_COOKIE)) return first; // ya se renovó hace instantes y sigue obsoleto → sesión terminada (login)
+  const jar = await cookies();
+  if (jar.get(RENEWED_COOKIE)) return first; // ya se renovó hace instantes y sigue obsoleto → sesión terminada (login)
   try {
-    (await cookies()).set(RENEWED_COOKIE, '1', { ...base, maxAge: RENEWED_MAX_AGE });
+    jar.set(RENEWED_COOKIE, '1', { ...base, maxAge: RENEWED_MAX_AGE });
   } catch {
     // Pantalla de servidor: no puede escribir cookies.
     let back = '/dashboard';
@@ -117,8 +118,8 @@ export async function apiCall<T>(
   }
   const tokens = await refreshTokens();
   if (!tokens) return first;
-  (await cookies()).set(COOKIE.access, tokens.accessToken, { ...base, maxAge: ACCESS_MAX_AGE });
-  (await cookies()).set(COOKIE.refresh, tokens.refreshToken, { ...base, maxAge: REFRESH_MAX_AGE });
+  jar.set(COOKIE.access, tokens.accessToken, { ...base, maxAge: ACCESS_MAX_AGE });
+  jar.set(COOKIE.refresh, tokens.refreshToken, { ...base, maxAge: REFRESH_MAX_AGE });
   return apiCallOnce<T>(path, init, tokens.accessToken);
 }
 

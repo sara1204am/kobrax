@@ -98,7 +98,7 @@ describe('BFF · la aceptación legal viaja a la API', () => {
 
 describe('BFF · lectura de un documento legal', () => {
   const get = (slug: string, qs = '') =>
-    legalDocument(new Request(`http://localhost/api/legal/documents/${slug}${qs}`), { params: { slug } });
+    legalDocument(new Request(`http://localhost/api/legal/documents/${slug}${qs}`), { params: Promise.resolve({ slug }) });
 
   it('sin versión pide la vigente, siempre en español y sin caché', async () => {
     apiCall.mockResolvedValue(ok({ version: '1.0.0', content: 'x' }));
@@ -138,7 +138,7 @@ describe('BFF · lo legal propio (autenticado)', () => {
   const put = (purpose: string, body: unknown) =>
     legalConsent(
       new Request(`http://localhost/api/legal/consents/${purpose}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
-      { params: { purpose } },
+      { params: Promise.resolve({ purpose }) },
     );
 
   it('🔴 lee lo propio con la sesión (auth) y sin caché; la persona nunca se manda desde el navegador', async () => {
