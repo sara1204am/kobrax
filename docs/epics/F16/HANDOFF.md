@@ -1,5 +1,11 @@
 # F16 · HANDOFF
 
+## Sesión 2026-12-08 — P0-B cerrada
+- **Dónde quedó:** P0-B **cerrada por la usuaria** (G5–G7 con límites, `plans/P0-B` §14). Ramas apiladas `f16/p0b-sdk52 → sdk53 → sdk54` (worktree `C:\kb-sdk`) **con push, sin PR ni merge**. Web (Next 15.5, React 19.1) y teléfono (SM-A256E) verificados por la usuaria. APK final: `C:\Startup Kobraxpk\…-f16-p0b-sdk54.apk`.
+- **Abierto:** V-B5 push (falta `google-services.json`), V-B6, V-B7, D-20 (API 37), margen superior, Node del servidor antes del merge a `dev`. P0-A (`f16/p0a-datos-locales`) y el hotfix de lectura sin conexión: ver sus estados; P0-B se apila sobre P0-A.
+- **Para llevarlo a `dev`:** PR de sdk54 (incluye 52, 53 y la web con Next 15); comprobar Node del servidor; el deploy usa `pnpm install --frozen-lockfile` + `pnpm build`.
+- **Siguiente paso autorizado:** ninguno. P0-C o P0-D1 solo con orden.
+
 ## Sesión 2026-12-07/08 — P0-B saltos 53 y 54
 - **Dónde quedó:** T7 cerrado (APK 53 y web en pantalla, «funciona» según la usuaria). Rama `f16/p0b-sdk54` (local, sin push, en `C:\kb-sdk`, desde `-sdk53`): SDK 54.0.38, RN 0.81.5, React 19.1.0 en web y móvil, `expo-file-system/legacy`, FlashList v2, edge-to-edge explícito, Reanimated 3.19.5 (desviación: Reanimated 4 exige Nueva Arq.). APK: `C:\Startup Kobraxpk\…-f16-p0b-sdk54.apk`. Evidencia: `execution/VERIFICATIONS.md` (2026-12-07).
 - **Actualización 2026-12-08:** `/code-review` hecho y corregido; APK final probado por la usuaria («funciona bien»). Trampas nuevas: compilar con `EXPO_PUBLIC_API_URL=https://api.kobrax.ikigaisystems.lat/api`, borrar `app/build/generated/assets/createBundleReleaseJsAndAssets` y comprobar la URL en el bundle antes de instalar; Reanimated 4 y FlashList 2 exigen Nueva Arq.

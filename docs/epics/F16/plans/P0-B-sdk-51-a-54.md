@@ -1,4 +1,4 @@
-> ESTADO: EN EJECUCIÓN — VALIDADO (G4 PASS 2026-12-03, usuaria)
+> ESTADO: CERRADO con límites (G5–G7, orden de la usuaria 2026-12-08). G4 PASS 2026-12-03
 
 # Plan P0-B · Expo SDK 51 → 54 (target 36)
 
@@ -110,3 +110,11 @@ Cada salto es una rama: se vuelve a la anterior. Sin migraciones de base (ni ser
 - **G5:** salidas pegadas en `execution/VERIFICATIONS.md`; regresión del gratuito individual; V-B3 y V-B4 medidas sobre el artefacto.
 - **G6:** `/code-review` por rama y recorrido de las entradas HUB tocadas.
 - **G7:** HUB, STATUS, HANDOFF y docs afectados al día. Push, PR y merge solo si la usuaria lo pide.
+
+## 14. CIERRE (2026-12-08) — G5, G6, G7
+**G5 — PASS con límites.** Salidas en `execution/VERIFICATIONS.md` (2026-12-03 y 2026-12-07/08): `tsc` móvil y web, `jest` móvil 97 suites / 1109, `vitest` web 161 archivos / 1663, `expo-doctor` 18/18, `next build`, APK arm64 release; V-B3 (`targetSdk 36`, `compileSdk 36`, `minSdk 24`), V-B4 (17 `.so` con `p_align` 0x4000, `zipalign -P 16`), permisos idénticos al APK 53. Teléfono SM-A256E y web en pantalla probados por la usuaria («funciona»), sin detalle por paso.
+**G6 — PASS.** `/code-review` medio de `sdk52..sdk54`: 7 hallazgos, todos atendidos (FlashList 1.8.3, `react-test-renderer` 19.1.0, `displayBehavior`, `file-size.ts`, `cookies()` único, pruebas con `params` Promise, `metro.config.js`). Los insets de edge-to-edge se corrigieron tras verlos en teléfono (`9586212`).
+**G7 — hecho:** HUB, STATUS, HANDOFF y este plan al día.
+**Límites (no verificados):** V-B5 push remoto (falta `google-services.json`) · V-B6 certificado ajeno · V-B7 fotos creadas en 51 · D-20 fecha de API 37 en Play Console · margen superior (barra de estado) solo visto en las pantallas que la usuaria recorrió · versión de Node del servidor antes del merge a `dev` · la regresión del gratuito individual completa no se registró por paso.
+**Desviaciones:** Reanimated 3.19.5 (4.x exige Nueva Arq.) y FlashList 1.8.3 (2.x exige Nueva Arq.) hasta P0-D1; `expo-file-system/legacy` hasta el salto 55.
+**Trampas:** compilar con `EXPO_PUBLIC_API_URL`, `EXPO_NO_METRO_WORKSPACE_ROOT=1` y `ANDROID_HOME=C:/Android/Sdk`; Gradle no invalida el bundle por variables de entorno (borrar `createBundleReleaseJsAndAssets` y comprobar la URL en el bundle antes de instalar).

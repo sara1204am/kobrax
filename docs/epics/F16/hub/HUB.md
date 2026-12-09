@@ -27,18 +27,18 @@ Una fila por punto donde el móvil depende de otra capa. Certeza: V/I/D (`DISCOV
 | H16-021 | Hash de evidencia calculado en servidor sobre la foto comprimida | `uploads.service.ts:3-4,41` | V — **decidido: servidor autoritativo** | P3e |
 | H16-022 | `/analytics/*` con `report:read` (COLLECTOR); sin consumo móvil | API | V / I (acotación) | P9 |
 | H16-023 | `fileId` y enlaces firmados sin uso | `/files/:id/link` | V | P5 |
-| H16-024 | Pines SSL vencen 2027-09-30 | `app.json` | V | P11 |
+| H16-024 | Pines SSL vencen 2027-09-30 | `app.json` | V | P11 — P0-B: `edgeToEdgeEnabled` y `predictiveBackGestureEnabled=false` explícitos; permisos idénticos al APK 53 |
 | H16-025 | `allowBackup="true"` + llave en SecureStore que no viaja | manifiesto generado (prebuild) | V — P0-A: las reglas excluyen todo el dato local; respaldo real **sin probar** | P0-A |
 | H16-026 | Datos operativos fuera de SQLite (fotos, borradores de ruta, llave) | `queue-photos.ts`, `route-draft.ts`, `at-rest.ts` | V — P0-A: verificador de fotos, borradores y llave (solo reporta). Rama sin mergear | P0-A |
 | H16-027 | `VisitOutcome.NOT_FOUND` existe en API; el móvil no lo ofrece | `visit-outcome.enum.ts`, `visit-result.ts:15-25` | V | P3 |
-| H16-028 | `expo-file-system` → `/legacy` en SDK 54 vs `queue-photos.ts` | changelog 54 | V | P0-B |
+| H16-028 | `expo-file-system` → `/legacy` en SDK 54 vs `queue-photos.ts` | changelog 54 | V | P0-B — P0-B: `/legacy` en 5 archivos y 3 pruebas (rama `f16/p0b-sdk54`, sin mergear); el puente se retira en el salto 55 |
 | H16-029 | Retención de `Idempotency-Key` en el servidor | API | **D** | P2, D-21 |
-| H16-030 | SDK 54 fuera de la ventana de soporte de Expo; Nueva Arq. activable en 54 | changelog / política | I / V | P0-D, D-3 |
+| H16-030 | SDK 54 fuera de la ventana de soporte de Expo; Nueva Arq. activable en 54 | changelog / política | I / V | P0-D, D-3 — P0-B: SDK 54.0.38, RN 0.81.5, vieja arquitectura; Reanimated 3.19.5 y FlashList 1.8.3 hasta P0-D1 (rama `f16/p0b-sdk54`, sin mergear) |
 | H16-031 | `/legal/me`, `/legal/acceptances`, `/legal/consents/:purpose`, `/privacy/requests(/mine)` reutilizables en móvil | `legal.controller.ts`, `privacy-requests.controller.ts` | V | P1-C |
 | H16-032 | Eliminación/exportación **no ejecutan** (tickets manuales) | `privacy-requests.*` | V | P1-D |
 | H16-033 | `GET/DELETE /auth/sessions` sin consumo móvil | `auth.controller.ts:251-267` | V | P1-C |
 | H16-034 | Sin tombstones/revocaciones/`since` para sincronizar eliminaciones | API | V | P1-D, D-S5 |
 | H16-035 | Archivos en disco local de la API (sin S3/R2, sin cifrar, sin respaldo) | `uploads.service.ts` | V | P1-D, D-S8 |
 | H16-036 | **`allowBackup="true"` sin `dataExtractionRules`/`fullBackupContent`** | manifiesto generado con `expo prebuild` (2026-11-18) | V — resuelto en P0-A (reglas en `prebuild` y lint); manifiesto del AAB **sin verificar** (P0-C) | P0-A |
-| H16-038 | Versión única de React para web y móvil (`pnpm.overrides`, `node-linker=hoisted`); subir SDK 53 obliga a Next 15 | `package.json` raíz, `.npmrc` | V (2026-12-03) | P0-B |
+| H16-038 | Versión única de React para web y móvil (`pnpm.overrides`, `node-linker=hoisted`); subir SDK 53 obliga a Next 15 | `package.json` raíz, `.npmrc` | V (2026-12-03) | P0-B — P0-B: React 19.1.0 y Next 15.5 en web y móvil, verificado en pantalla 2026-12-08 (ramas apiladas, sin mergear) |
 | H16-037 | `SCOPE_RLS_MODE`/`PII_MOBILE_MASK` en prod | `env.validation.ts` | D | P1-D, P3 |
