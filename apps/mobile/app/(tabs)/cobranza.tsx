@@ -236,6 +236,7 @@ export default function CobranzaScreen() {
           key={compact ? 'compact' : 'cards'}
           data={visible}
           keyExtractor={(c) => c.clientId}
+          estimatedItemSize={compact ? 48 : 92}
           contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxl * 2 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.navy} />}
           renderItem={({ item }) => (compact ? <CompactRow card={item} /> : <Card card={item} />)}
@@ -324,6 +325,7 @@ function MoraList({
         <FlashList
           data={visible}
           keyExtractor={(r) => r.creditId}
+          estimatedItemSize={92}
           contentContainerStyle={{ padding: SPACING.lg, paddingBottom: SPACING.xxl * 2 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.navy} />}
           renderItem={({ item }) => <MoraRowCard row={item} asOf={asOf} />}
