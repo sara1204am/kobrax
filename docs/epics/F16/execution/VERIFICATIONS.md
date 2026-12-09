@@ -110,3 +110,5 @@
 | Edge-to-edge: hojas, modales y pantallas con pie quedaban bajo la barra de navegación | `BottomSheet` con `SafeAreaProvider`, margen inferior y `KeyboardAvoidingView`; pila de pantallas con `paddingBottom` de los insets; teclado `padding` en Android (`9586212`) | corregido |
 | Teléfono (usuaria, 2026-12-08, APK final): nueva gestión → agregar dirección, crear ruta, invitar | «funciona bien ahora» | PASS (según la usuaria) |
 | V-B5 push remoto · V-B6 certificado ajeno · V-B7 fotos de 51 · D-20 (API 37) | sin probar / sin confirmar | pendiente |
+
+**Web en pantalla con React 19.1.0 · 2026-12-08 (usuaria):** `pnpm build` (exit 0) y `next start` con la API local sobre la base de desarrollo; la usuaria recorrió login, módulos, cartera, pago y vuelta, y reporta «todo verificado». Sin detalle por paso. Web y API apagadas después.
