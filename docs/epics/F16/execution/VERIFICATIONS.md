@@ -98,3 +98,15 @@
 | Teléfono: V-B5, V-B6, V-B7, V-B8, edge-to-edge | sin probar | pendiente (usuaria) |
 
 **Desviación:** SDK 54 trae Reanimated 4, que exige Nueva Arquitectura; se fija Reanimated 3.19.5 (nadie lo importa en `src`/`app`; solo el plugin de Babel). La Nueva Arq. sigue en P0-D1. APK: `kobrax-1.1.0-10100-release-arm64-f16-p0b-sdk54.apk`.
+
+## 2026-12-08 · P0-B salto 54 · revisión (G6) y prueba en teléfono (SM-A256E)
+
+| Qué | Resultado | Estado |
+|---|---|---|
+| `/code-review` medio de `f16/p0b-sdk52..f16/p0b-sdk54` | 3 importantes + 4 menores; todos atendidos salvo la prueba de insets, que se corrigió tras verla en teléfono | PASS |
+| FlashList 2.0.2 exige Nueva Arq. (`newArchEnabled=false`) | vuelto a 1.8.3 (`f155f91`); `react-test-renderer` 19.1.0 | corregido |
+| Menores: `displayBehavior` sin `shouldShowAlert` (con prueba) · `file-size.ts` (aviso si falta `size`) · `cookies()` una vez en `bff.ts` · pruebas web con `params` como `Promise` · `metro.config.js` con `nodeModulesPaths` | `jest` móvil 97 suites / 1109 · `vitest` zonas tocadas 49 archivos / 631 · `tsc` limpio | PASS |
+| APK compilado sin `EXPO_PUBLIC_API_URL` (apuntaba a `127.0.0.1`, «sin conexión») | Gradle no invalida el bundle por una variable de entorno: hay que borrar `createBundleReleaseJsAndAssets` y comprobar la URL dentro del bundle antes de instalar | corregido; trampa registrada |
+| Edge-to-edge: hojas, modales y pantallas con pie quedaban bajo la barra de navegación | `BottomSheet` con `SafeAreaProvider`, margen inferior y `KeyboardAvoidingView`; pila de pantallas con `paddingBottom` de los insets; teclado `padding` en Android (`9586212`) | corregido |
+| Teléfono (usuaria, 2026-12-08, APK final): nueva gestión → agregar dirección, crear ruta, invitar | «funciona bien ahora» | PASS (según la usuaria) |
+| V-B5 push remoto · V-B6 certificado ajeno · V-B7 fotos de 51 · D-20 (API 37) | sin probar / sin confirmar | pendiente |
